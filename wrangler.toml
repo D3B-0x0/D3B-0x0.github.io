@@ -29,7 +29,7 @@ name = "d3b-0x0-github-io"
 compatibility_date = "2026-09-01"
 
 # Serve only on the custom domain: no *.workers.dev, no per-deploy preview URLs.
-workers_dev = false
+workers_dev = true
 preview_urls = false
 
 [assets]
