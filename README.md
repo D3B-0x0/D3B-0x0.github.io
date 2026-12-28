@@ -3,7 +3,7 @@
 Personal site for Deb — a BCA student working toward cloud engineering, DevOps
 and SRE.
 
-**Live:** <https://aboutme.debnerd.in>
+**Live:** <https://aboutme.debsec.top>
 
 ## Stack
 
@@ -40,16 +40,15 @@ Two convenience scripts, neither required:
 
 ```
 src/
-  data/site.ts     all copy and content, single source of truth
+  data/site.ts     site metadata, links and section content
   layouts/         Base.astro — document shell, meta, theme bootstrap
   components/      one file per section
     Nav.svelte     the only island
-    Doodles.astro  hand-drawn SVG marks
   styles/global.css  design tokens and the component layer
 ```
 
-`src/data/site.ts` holds every string. Changing copy never means touching
-markup.
+`src/data/site.ts` holds the copy and links. Changing most content never means
+touching markup.
 
 ## Theming
 

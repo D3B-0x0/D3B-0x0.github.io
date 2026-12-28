@@ -1,0 +1,39 @@
+---
+import { INTERESTS } from "../data/site";
+---
+
+<section id="interests" class="section">
+	<div class="shell">
+		<p class="eyebrow">Interests</p>
+		<h2 class="section__title">Stuff I'm into</h2>
+		<p class="section__lede">
+			Outside of coursework, I'm usually tinkering with my Linux setup, breaking a
+			container, or reading about how something works under the hood.
+		</p>
+
+		<ul class="interests" role="list">
+			{
+				INTERESTS.map((interest, i) => (
+					<li class="animate-enter" style={`--stagger: ${i % 6}`}>
+						<span
+							class="chip"
+							style={`--chip-accent: var(--color-${interest.accent})`}
+						>
+							{interest.label}
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.interests {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.625rem;
+		padding: 0;
+		margin-block-start: 2rem;
+	}
+</style>

@@ -1,0 +1,58 @@
+---
+import { ABILITIES } from "../data/site";
+---
+
+<section id="what-i-do" class="section">
+	<div class="shell">
+		<p class="eyebrow">What I can do</p>
+		<h2 class="section__title">Stuff I'm comfortable with</h2>
+		<p class="section__lede">
+			A short list of things I can work on today. I'm still learning the rest.
+		</p>
+
+		<ul class="abilities" role="list">
+			{
+				ABILITIES.map((ability, i) => (
+					<li
+						class="panel ability animate-enter"
+						style={`--stagger: ${i % 3}`}
+					>
+						<h3 class="ability__title">{ability.title}</h3>
+						<p class="ability__body">{ability.body}</p>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.abilities {
+		display: grid;
+		gap: 1rem;
+		padding: 0;
+		margin-block-start: 2rem;
+	}
+
+	.ability__title {
+		font-size: 1.125rem;
+		margin-block-end: 0.5rem;
+	}
+
+	.ability__body {
+		color: var(--color-subtle);
+		font-size: 0.9375rem;
+	}
+
+	@media (min-width: 40rem) {
+		.abilities {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.abilities {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+</style>

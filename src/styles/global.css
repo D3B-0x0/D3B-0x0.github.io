@@ -82,8 +82,7 @@
      · deep desaturated purple-navy base, never pure black
      · a dusty low-saturation accent palette used SPARINGLY
      · soft highlight borders instead of hard lines
-     · large confident display type as the primary visual event
-     · hand-drawn squiggles as the only ornament
+     · quiet, readable type over oversized display treatments
      · motion in CSS, not JavaScript
 
    Architecture borrowed:
@@ -104,11 +103,11 @@
 	--spacing-page-gutter: 1rem;
 	--spacing-page-max-inline-size: 75rem;
 	--spacing-page-start: 3rem;
-	--spacing-section-gap: 5rem;
+	--spacing-section-gap: 4rem;
 
 	/* ── Card ───────────────────────────────────────────────────────── */
 	--spacing-card-gutter: 1.5rem;
-	--radius-card: 1.5rem;
+	--radius-card: 1rem;
 	--radius-card-inner: 0.75rem;
 	--radius-pill: 100vmax;
 
@@ -355,20 +354,6 @@
 		font-weight: 400;
 		line-height: 1.6;
 		-webkit-font-smoothing: antialiased;
-		/* Two soft corner blooms. This is the only decorative background
-		   treatment — everything else is flat. */
-		background-image:
-			radial-gradient(
-				60rem 40rem at 82% -10%,
-				color-mix(in oklab, var(--color-gold) 9%, transparent),
-				transparent 60%
-			),
-			radial-gradient(
-				45rem 30rem at 8% 4%,
-				color-mix(in oklab, var(--color-iris) 7%, transparent),
-				transparent 60%
-			);
-		background-repeat: no-repeat;
 	}
 
 	:where(h1, h2, h3, h4) {
@@ -425,21 +410,16 @@
 		color: var(--color-love-ink);
 	}
 
-	.eyebrow::before {
-		content: "\25B8\00a0";
-		opacity: 0.7;
-	}
-
-	/* Section rhythm: eyebrow, big title, optional lede. */
+	/* Section rhythm: eyebrow, title, optional lede. */
 	.section {
 		padding-block: var(--spacing-section-gap);
 	}
 
 	.section__title {
-		font-size: clamp(1.875rem, 5.5vw, 3rem);
+		font-size: clamp(1.75rem, 4vw, 2.5rem);
 		font-weight: 600;
-		letter-spacing: -0.03em;
-		line-height: 1.1;
+		letter-spacing: -0.025em;
+		line-height: 1.15;
 		margin-block: 0.5rem 0;
 	}
 
@@ -447,14 +427,7 @@
 		max-inline-size: 56ch;
 		color: var(--color-subtle);
 		font-size: 1.0625rem;
-	}
-
-	/* Big display heading — the primary visual event on the page. */
-	.display {
-		font-family: var(--font-display);
-		font-weight: 600;
-		letter-spacing: -0.03em;
-		line-height: 1.05;
+		margin-block-start: 0.75rem;
 	}
 
 	/* Panel: soft rounded card on the surface colour. */
@@ -466,18 +439,11 @@
 		box-shadow:
 			0 1px 2px color-mix(in oklab, var(--color-base) 40%, transparent),
 			0 8px 24px -14px color-mix(in oklab, var(--color-base) 60%, transparent);
-		transition:
-			border-color 200ms ease,
-			transform 200ms ease,
-			box-shadow 200ms ease;
+		transition: border-color 200ms ease;
 	}
 
 	.panel:hover {
 		border-color: var(--color-highlight-med);
-		transform: translateY(-2px);
-		box-shadow:
-			0 2px 4px color-mix(in oklab, var(--color-base) 45%, transparent),
-			0 18px 40px -18px color-mix(in oklab, var(--color-base) 70%, transparent);
 	}
 
 	/* Chip: a whisper of accent over the surface, never a saturated block. */
@@ -503,12 +469,6 @@
 				var(--chip-accent, var(--color-highlight-med)) 30%,
 				transparent
 			);
-	}
-
-	.chip--ink {
-		background-color: var(--color-love-ink);
-		border-color: var(--color-love-ink);
-		color: var(--color-on-accent);
 	}
 
 	/* Buttons */
@@ -553,32 +513,6 @@
 		background-color: var(--color-overlay);
 	}
 
-	/* Hand-drawn squiggles sit behind content and never intercept input.
-	   Position them with a wrapper element in the calling component —
-	   Astro scopes <style> per component, so positioning an <svg> that a
-	   child component renders requires a wrapper to hang the rules on. */
-	.doodle {
-		pointer-events: none;
-		overflow: visible;
-	}
-
-	/* Below the md breakpoint the doodles were landing on top of body copy
-	   and hurting legibility, so they are decoration-only on larger screens. */
-	@media (width < 48rem) {
-		.doodle {
-			display: none;
-		}
-	}
-
-	.doodle path,
-	.doodle circle,
-	.doodle line {
-		fill: none;
-		stroke-width: 2.25;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		vector-effect: non-scaling-stroke;
-	}
 }
 
 /* ── Motion ────────────────────────────────────────────────────────────
@@ -610,10 +544,6 @@
 		.animate-enter {
 			animation-delay: 0ms !important;
 			animation-duration: 1ms !important;
-		}
-
-		.panel:hover {
-			transform: none;
 		}
 	}
 }

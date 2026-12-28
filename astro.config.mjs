@@ -7,7 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 // Static output. The Cloudflare Worker serves ./dist as static assets, so
 // there is no adapter and no server runtime — the whole site is files.
 export default defineConfig({
-  site: "https://aboutme.debnerd.in",
+  site: "https://aboutme.debsec.top",
   output: "static",
   trailingSlash: "never",
   integrations: [svelte(), sitemap()],
