@@ -1,135 +1,325 @@
 ---
-import { Mail } from "@lucide/svelte";
 import Marks from "./Marks.astro";
 import { SITE } from "../data/site";
+
+const EMAIL = SITE.links.email;
+const LETTERS = EMAIL.split("");
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const LEDGER = [
+	{
+		label: "Codeberg",
+		value: SITE.links.codeberg,
+		href: SITE.links.codebergUrl,
+		note: "primary",
+		mark: "codeberg" as const,
+		rel: "noopener noreferrer",
+	},
+	{
+		label: "LinkedIn",
+		value: SITE.links.linkedin,
+		href: SITE.links.linkedinUrl,
+		note: null,
+		mark: "linkedin" as const,
+		rel: "noopener noreferrer",
+	},
+	{
+		label: "Mastodon",
+		value: `@${SITE.links.mastodon}`,
+		href: SITE.links.mastodonUrl,
+		note: null,
+		mark: null,
+		rel: "me noopener noreferrer",
+	},
+	{
+		label: "GitHub",
+		value: SITE.links.github,
+		href: SITE.links.githubUrl,
+		note: "mirror",
+		mark: "github" as const,
+		rel: "noopener noreferrer",
+	},
+	{
+		label: "Blog",
+		value: SITE.links.blog.replace(/^https?:\/\//, ""),
+		href: SITE.links.blog,
+		note: null,
+		mark: null,
+		rel: "noopener noreferrer",
+	},
+];
 ---
 
-<section id="contact" class="section">
+<section id="contact" class="section contact">
 	<div class="shell">
-		<p class="eyebrow">Contact</p>
-		<h2 class="section__title">Say hi</h2>
-		<p class="section__lede">
-			Email is easiest. I'm happy to talk about Linux, self-hosting, internships or
-			anything I've broken.
-		</p>
+		<header class="contact__head">
+			<p class="eyebrow">Contact</p>
+			<h2 class="section__title">Say hi</h2>
+			<p class="section__lede contact__lede">
+				Email is easiest. I'm happy to talk about Linux, self-hosting, internships or
+				anything I've broken.
+			</p>
+		</header>
 
-		<ul class="links" role="list">
-			<li>
-				<a class="panel contact" href={`mailto:${SITE.links.email}`}>
-					<span class="contact__icon" aria-hidden="true"><Mail size={18} strokeWidth={1.75} /></span>
-					<span class="contact__body">
-						<span class="contact__label">Email</span>
-						<span class="contact__value">{SITE.links.email}</span>
-					</span>
-				</a>
-			</li>
-			<li>
-				<a
-					class="panel contact"
-					href={SITE.links.codebergUrl}
-					target="_blank"
-					rel="noopener noreferrer">
-					<span class="contact__icon" aria-hidden="true"><Marks name="codeberg" size={18} /></span>
-					<span class="contact__body">
-						<span class="contact__label">Codeberg · primary</span>
-						<span class="contact__value">{SITE.links.codeberg}</span>
-					</span>
-				</a>
-			</li>
-			<li>
-				<a
-					class="panel contact"
-					href={SITE.links.linkedinUrl}
-					target="_blank"
-					rel="noopener noreferrer">
-					<span class="contact__icon" aria-hidden="true"><Marks name="linkedin" size={18} /></span>
-					<span class="contact__body">
-						<span class="contact__label">LinkedIn</span>
-						<span class="contact__value">{SITE.links.linkedin}</span>
-					</span>
-				</a>
-			</li>
-		</ul>
+		<a class="mail" href={`mailto:${EMAIL}`} aria-label={`Email me at ${EMAIL}`}>
+			<span class="mail__label" aria-hidden="true">Email me</span>
+			<span class="mail__address" aria-hidden="true">
+				{
+					LETTERS.map((char, i) => (
+						<span class="mail__char" style={`--i: ${i}`}>
+							{char}
+						</span>
+					))
+				}
+			</span>
+			<span class="mail__arrow" aria-hidden="true">↗</span>
+		</a>
 
-		<ul class="minor" role="list">
-			<li><a href={SITE.links.mastodonUrl} rel="me noopener noreferrer" target="_blank">Mastodon</a></li>
-			<li><a href={SITE.links.githubUrl} target="_blank" rel="noopener noreferrer">GitHub (mirror)</a></li>
-			<li><a href={SITE.links.blog} target="_blank" rel="noopener noreferrer">Blog</a></li>
+		<ul class="ledger" role="list">
+			{
+				LEDGER.map((item, i) => (
+					<li>
+						<a
+							class="ledger__row"
+							href={item.href}
+							target="_blank"
+							rel={item.rel}
+						>
+							<span class="ledger__no" aria-hidden="true">
+								{pad(i + 1)}
+							</span>
+							<span class="ledger__name">
+								{item.mark && <Marks name={item.mark} size={18} />}
+								<span>{item.label}</span>
+								{item.note && <span class="ledger__badge">{item.note}</span>}
+							</span>
+							<span class="ledger__value">{item.value}</span>
+							<span class="ledger__arrow" aria-hidden="true">
+								↗
+							</span>
+						</a>
+					</li>
+				))
+			}
 		</ul>
 	</div>
 </section>
 
 <style>
-	.links {
-		display: grid;
-		gap: 0.75rem;
-		padding: 0;
-		margin-block: 2rem 1.75rem;
+	.contact {
+		overflow: clip;
 	}
 
-	.contact {
+	.contact__head {
+		margin-block-end: clamp(2.25rem, 5vw, 3.75rem);
+	}
+
+	.contact__head .section__title {
+		margin-block-start: 1rem;
+	}
+
+	.contact__lede {
+		max-inline-size: 48ch;
+	}
+
+	/* Giant mailing-label slab: yellow in both themes, ink text, hard shadow. */
+	.mail {
+		position: relative;
+		display: block;
+		padding: clamp(1.15rem, 3vw, 2rem) clamp(1.1rem, 3vw, 2rem);
+		border: 2px solid var(--color-ink-dark);
+		background-color: var(--color-neon-yellow);
+		color: var(--color-ink-dark);
+		box-shadow: 0.55rem 0.55rem 0 var(--hard-shadow);
+		text-decoration: none;
+		rotate: -0.55deg;
+		transition:
+			background-color 180ms ease,
+			translate 180ms ease,
+			box-shadow 180ms ease;
+	}
+
+	.mail:hover,
+	.mail:focus-visible {
+		background-color: var(--color-neon-pink);
+		translate: -0.2rem -0.2rem;
+		box-shadow: 0.78rem 0.78rem 0 var(--hard-shadow);
+	}
+
+	.mail__label {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		text-decoration: none;
-		color: var(--color-text);
-		min-block-size: 3.5rem;
-	}
-
-	.contact__icon {
-		display: grid;
-		place-items: center;
-		inline-size: 2.5rem;
-		block-size: 2.5rem;
-		flex: none;
-		border-radius: var(--radius-pill);
-		background-color: var(--color-overlay);
-		color: var(--color-love-ink);
-	}
-
-	.contact__body {
-		display: grid;
-		gap: 0.125rem;
-		min-inline-size: 0;
-	}
-
-	.contact__label {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.06em;
+		gap: 0.45rem;
+		margin-block-end: 0.85rem;
+		font-family: var(--font-display);
+		font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+		line-height: 1;
+		letter-spacing: 0.24em;
 		text-transform: uppercase;
-		color: var(--color-muted);
 	}
 
-	.contact__value {
-		font-size: 0.9375rem;
-		overflow-wrap: anywhere;
+	.mail__label::before {
+		content: "✦";
+		font-family: var(--font-body);
+		font-size: 0.72em;
+		letter-spacing: 0;
 	}
 
-	.minor {
+	.mail__address {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.25rem;
+		flex-wrap: nowrap;
+		font-family: var(--font-display);
+		font-size: clamp(1.8rem, 8.6vw, 5.4rem);
+		font-weight: 400;
+		line-height: 0.86;
+		letter-spacing: 0.005em;
+		white-space: nowrap;
+	}
+
+	.mail__char {
+		display: inline-block;
+		transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.mail:hover .mail__char,
+	.mail:focus-visible .mail__char {
+		translate: 0 -0.08em;
+		transition-delay: calc(var(--i) * 14ms);
+	}
+
+	.mail__arrow {
+		position: absolute;
+		inset-block-start: clamp(0.9rem, 2.4vw, 1.5rem);
+		inset-inline-end: clamp(0.9rem, 2.4vw, 1.5rem);
+		font-family: var(--font-body);
+		font-size: clamp(1.35rem, 3vw, 2rem);
+		line-height: 1;
+		transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.mail:hover .mail__arrow,
+	.mail:focus-visible .mail__arrow {
+		translate: 0.2rem -0.2rem;
+	}
+
+	.ledger {
 		padding: 0;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		color: var(--color-muted);
+		margin: clamp(2.5rem, 7vw, 4.5rem) 0 0;
+		list-style: none;
 	}
 
-	.minor a {
-		color: inherit;
+	.ledger__row {
+		display: grid;
+		grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+		grid-template-areas:
+			"no name arrow"
+			"no value arrow";
+		align-items: center;
+		column-gap: 0.85rem;
+		row-gap: 0.2rem;
+		padding: 1rem 0.65rem;
+		color: var(--color-text);
 		text-decoration: none;
+		border-block-end: 1px solid color-mix(in oklab, var(--color-text) 32%, transparent);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease,
+			padding 180ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	.minor a:hover {
-		color: var(--color-love-ink);
-		text-decoration: underline;
-		text-underline-offset: 3px;
+	.ledger li:first-child .ledger__row {
+		border-block-start: 2px solid var(--color-text);
 	}
 
-	@media (min-width: 40rem) {
-		.links {
-			grid-template-columns: repeat(3, 1fr);
+	.ledger li:last-child .ledger__row {
+		border-block-end: 2px solid var(--color-text);
+	}
+
+	.ledger__row:hover,
+	.ledger__row:focus-visible {
+		background-color: var(--color-text);
+		color: var(--color-base);
+		padding-inline-start: 1.1rem;
+	}
+
+	.ledger__no {
+		grid-area: no;
+		color: var(--color-neon-pink-ink);
+		font-family: var(--font-display);
+		font-size: 1.15rem;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		transition: color 150ms ease;
+	}
+
+	.ledger__row:hover .ledger__no,
+	.ledger__row:focus-visible .ledger__no {
+		color: inherit;
+	}
+
+	.ledger__name {
+		grid-area: name;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		flex-wrap: wrap;
+		font-family: var(--font-display);
+		font-size: clamp(1.35rem, 2.1vw, 1.7rem);
+		line-height: 1;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.ledger__name svg {
+		flex: none;
+	}
+
+	.ledger__badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.3em 0.5em 0.24em;
+		border: 2px solid currentColor;
+		font-family: var(--font-body);
+		font-size: 0.54em;
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.ledger__value {
+		grid-area: value;
+		color: var(--color-subtle);
+		font-size: 0.95rem;
+		line-height: 1.35;
+		overflow-wrap: anywhere;
+		transition: color 150ms ease;
+	}
+
+	.ledger__row:hover .ledger__value,
+	.ledger__row:focus-visible .ledger__value {
+		color: inherit;
+	}
+
+	.ledger__arrow {
+		grid-area: arrow;
+		font-family: var(--font-body);
+		font-size: 1.4rem;
+		line-height: 1;
+		transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.ledger__row:hover .ledger__arrow,
+	.ledger__row:focus-visible .ledger__arrow {
+		translate: 0.22rem -0.22rem;
+	}
+
+	@media (min-width: 52rem) {
+		.ledger__row {
+			grid-template-columns: 2.75rem minmax(0, 0.85fr) minmax(0, 1.15fr) auto;
+			grid-template-areas: "no name value arrow";
+			column-gap: 1.4rem;
+			padding-block: 1.1rem;
 		}
 	}
 </style>

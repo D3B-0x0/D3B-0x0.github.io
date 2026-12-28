@@ -1,12 +1,13 @@
 ---
 import { SITE } from "../data/site";
 
-// Preload the two families used above the fold. Without these the browser
-// only discovers the fonts after parsing the stylesheet, which costs a round
-// trip on the critical path. `crossorigin` is mandatory here even though the
-// files are same-origin, because font fetches are made in CORS mode.
-import lexendLatin from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url";
-import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+// Preload the three latin subsets used above the fold. Without these the
+// browser only discovers the fonts after parsing the stylesheet, which costs
+// a round trip on the critical path. `crossorigin` is mandatory here even
+// though the files are same-origin, because font fetches are made in CORS mode.
+import monotonLatin from "@fontsource/monoton/files/monoton-latin-400-normal.woff2?url";
+import bebasLatin from "@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2?url";
+import outfitLatin from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
 
 interface Props {
 	title?: string;
@@ -52,14 +53,21 @@ const { title = SITE.title, description = SITE.description } = Astro.props;
 
 		<link
 			rel="preload"
-			href={lexendLatin}
+			href={monotonLatin}
 			as="font"
 			type="font/woff2"
 			crossorigin
 		/>
 		<link
 			rel="preload"
-			href={interLatin}
+			href={bebasLatin}
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href={outfitLatin}
 			as="font"
 			type="font/woff2"
 			crossorigin
@@ -88,28 +96,73 @@ const { title = SITE.title, description = SITE.description } = Astro.props;
 	<body>
 		<a class="skip-link" href="#main">Skip to content</a>
 		<slot />
+		<div class="crt" aria-hidden="true"></div>
 	</body>
 </html>
 
 <style>
 	.skip-link {
 		position: absolute;
-		inset-inline-start: 50%;
-		inset-block-start: 0;
-		translate: -50% -120%;
+		inset-inline-start: 1rem;
+		inset-block-start: 1rem;
+		translate: 0 -180%;
 		z-index: 100;
-		padding: 0.75rem 1.25rem;
-		border-radius: 0 0 var(--radius-pill) var(--radius-pill);
-		background: var(--color-surface);
-		border: 1px solid var(--color-highlight-med);
-		color: var(--color-text);
+		padding: 0.8rem 1.2rem 0.7rem;
+		border: 2px solid var(--color-ink-dark);
+		border-radius: 0;
+		background-color: var(--color-neon-yellow);
+		color: var(--color-ink-dark);
 		text-decoration: none;
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
+		font-family: var(--font-display);
+		font-size: 1rem;
+		letter-spacing: 0.14em;
+		line-height: 1;
+		text-transform: uppercase;
+		box-shadow: 0.28rem 0.28rem 0 var(--hard-shadow);
 		transition: translate 150ms ease;
 	}
 
+	.skip-link:focus,
 	.skip-link:focus-visible {
-		translate: -50% 0;
+		translate: 0 0;
+	}
+
+	/* CRT scanlines sit above the page but never take input. The faint band
+	   sweeping down is one compositor-only transform on a fixed overlay. */
+	.crt {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		overflow: hidden;
+		pointer-events: none;
+		background-image: repeating-linear-gradient(
+			to bottom,
+			transparent 0 2px,
+			var(--crt-line) 2px 3px
+		);
+		opacity: var(--crt-opacity);
+	}
+
+	.crt::after {
+		content: "";
+		position: absolute;
+		inset-inline: 0;
+		inset-block-start: 0;
+		block-size: 22vh;
+		background: linear-gradient(to bottom, transparent, var(--crt-sweep), transparent);
+		transform: translateY(-120%);
+		animation: crt-sweep 11s linear infinite;
+	}
+
+	@keyframes crt-sweep {
+		to {
+			transform: translateY(560%);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.crt::after {
+			animation: none;
+		}
 	}
 </style>

@@ -1,16 +1,64 @@
 ---
 import { ABOUT } from "../data/site";
+
+// One short phrase repeated four times fills the circular text path evenly.
+const STAMP = "DEB · GHOST · ".repeat(4);
 ---
 
-<section id="about" class="section">
-	<div class="shell">
-		<p class="eyebrow">About</p>
-		<h2 class="section__title">A little about me</h2>
+<section id="about" class="section about">
+	<div class="shell about__layout">
+		<header class="about__head">
+			<p class="eyebrow">About</p>
+			<h2 class="section__title about__title">
+				A little<br />about <span class="about__title-accent">me</span>
+			</h2>
 
-		<div class="about__prose">
+			<div class="about__meta">
+				<div class="about__stamp" aria-hidden="true">
+					<svg viewBox="0 0 160 160" focusable="false">
+						<defs>
+							<path
+								id="about-stamp-path"
+								d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"
+							>
+							</path>
+						</defs>
+						<g class="about__stamp-spin">
+							<circle class="about__stamp-ring" cx="80" cy="80" r="74"></circle>
+							<circle
+								class="about__stamp-ring about__stamp-ring--inner"
+								cx="80"
+								cy="80"
+								r="40"
+							></circle>
+							<text class="about__stamp-text">
+								<textPath href="#about-stamp-path" startOffset="0"
+									>{STAMP}</textPath>
+							</text>
+						</g>
+						<text class="about__stamp-star" x="80" y="72" text-anchor="middle"
+							>✦</text>
+						<text class="about__stamp-word" x="80" y="94" text-anchor="middle"
+							>ghost</text>
+					</svg>
+				</div>
+				<p class="about__coords" aria-hidden="true">
+					23°31′N<br />87°19′E<br /><span>Durgapur, IN</span>
+				</p>
+			</div>
+		</header>
+
+		<div class="about__body">
+			<span class="about__index outline-text" aria-hidden="true">01</span>
 			{
-				ABOUT.map((paragraph) => (
-					<p>{paragraph}</p>
+				ABOUT.map((paragraph, i) => (
+					<p
+						class:list={[
+							"about__para",
+							{ "about__para--lead": i === 0 },
+						]}>
+						{paragraph}
+					</p>
 				))
 			}
 		</div>
@@ -18,12 +66,187 @@ import { ABOUT } from "../data/site";
 </section>
 
 <style>
-	.about__prose {
+	.about {
+		position: relative;
+		padding-block-start: clamp(3.5rem, 8vw, 6.5rem);
+	}
+
+	.about__layout {
 		display: grid;
-		gap: 1.125rem;
-		max-inline-size: 65ch;
-		margin-block-start: 1.5rem;
+		gap: clamp(2.25rem, 5vw, 3.5rem);
+	}
+
+	.about__head {
+		position: relative;
+		z-index: 1;
+	}
+
+	.about__title {
+		margin-block-start: 1rem;
+		max-inline-size: 8ch;
+	}
+
+	.about__title-accent {
+		position: relative;
+		display: inline-block;
+		color: var(--color-neon-pink-ink);
+	}
+
+	.about__title-accent::after {
+		content: "";
+		position: absolute;
+		inset-inline: -0.02em;
+		inset-block-end: -0.06em;
+		block-size: 0.09em;
+		background-color: var(--color-neon-cyan);
+		rotate: -1.6deg;
+	}
+
+	.about__meta {
+		display: flex;
+		align-items: center;
+		gap: clamp(1.25rem, 3vw, 2rem);
+		margin-block-start: clamp(1.9rem, 4vw, 2.75rem);
+	}
+
+	.about__stamp {
+		inline-size: clamp(6.5rem, 13vw, 8.75rem);
+		flex: none;
+		color: var(--color-text);
+	}
+
+	.about__stamp svg {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		overflow: visible;
+	}
+
+	.about__stamp-spin {
+		transform-origin: 80px 80px;
+		animation: about-spin 26s linear infinite;
+	}
+
+	.about__stamp-ring {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+	}
+
+	.about__stamp-ring--inner {
+		stroke: var(--color-neon-cyan-ink);
+		stroke-width: 1.2;
+		stroke-dasharray: 2.5 4;
+	}
+
+	.about__stamp-text {
+		fill: currentColor;
+		font-family: var(--font-display);
+		font-size: 12px;
+		letter-spacing: 0.1em;
+	}
+
+	.about__stamp-star {
+		fill: var(--color-neon-cyan-ink);
+		font-family: var(--font-body);
+		font-size: 15px;
+	}
+
+	.about__stamp-word {
+		fill: var(--color-neon-pink-ink);
+		font-family: var(--font-display);
+		font-size: 26px;
+		letter-spacing: 0.05em;
+	}
+
+	.about__coords {
+		margin: 0;
+		color: var(--color-muted);
+		font-family: var(--font-display);
+		font-size: 0.98rem;
+		line-height: 1.3;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		rotate: -3deg;
+	}
+
+	.about__coords span {
+		color: var(--color-neon-pink-ink);
+	}
+
+	.about__body {
+		position: relative;
+		z-index: 1;
+		min-inline-size: 0;
+	}
+
+	.about__index {
+		float: inline-end;
+		margin-inline-start: clamp(0.75rem, 2vw, 1.4rem);
+		margin-block-end: -0.05em;
+		font-family: var(--font-display);
+		font-size: clamp(5.5rem, 15vw, 11rem);
+		line-height: 0.72;
+		letter-spacing: -0.01em;
+		user-select: none;
+		pointer-events: none;
+	}
+
+	.about__para {
+		margin: 0;
 		color: var(--color-subtle);
-		font-size: 1.0625rem;
+		font-size: clamp(1.02rem, 1.35vw, 1.12rem);
+		line-height: 1.72;
+	}
+
+	.about__para--lead {
+		color: var(--color-text);
+		font-size: clamp(1.1rem, 1.75vw, 1.3rem);
+		line-height: 1.62;
+	}
+
+	/* Graphic drop cap: a stamped initial block in the first paragraph. */
+	.about__para--lead::first-letter {
+		float: left;
+		margin-block-start: 0.06em;
+		margin-inline-end: 0.16em;
+		padding: 0.05em 0.15em 0.02em 0.1em;
+		border: 2px solid var(--color-ink-dark);
+		background-color: var(--color-neon-pink);
+		color: var(--color-ink-dark);
+		box-shadow: 0.14em 0.14em 0 var(--hard-shadow);
+		font-family: var(--font-display);
+		font-size: 4em;
+		line-height: 0.76;
+	}
+
+	.about__para + .about__para {
+		margin-block-start: 1.6rem;
+		padding-inline-start: clamp(1rem, 2.5vw, 1.5rem);
+		border-inline-start: 3px solid var(--color-neon-pink);
+	}
+
+	@keyframes about-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@media (min-width: 60rem) {
+		.about__layout {
+			grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+			column-gap: clamp(3rem, 6vw, 5.5rem);
+			align-items: start;
+		}
+
+		.about__head {
+			padding-block-start: 0.6rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.about__stamp-spin {
+			animation: none !important;
+		}
 	}
 </style>

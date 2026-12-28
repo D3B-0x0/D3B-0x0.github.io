@@ -1,74 +1,50 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   Fonts
+   Fonts — Vice City type system
 
-   Declared by hand rather than via @import "@fontsource-variable/<family>",
-   for three reasons:
+   Three self-hosted families, three jobs:
+     Monoton          neon-sign display (hero name only)
+     Bebas Neue       condensed 80s poster type (headings, nav, labels, buttons)
+     Outfit Variable  body and UI copy
 
-     1. font-display cannot be overridden by a later rule, so controlling it
-        means owning the @font-face block.
-     2. font-display: optional avoids a visible late font swap. The measured
-        cost of `swap` was a 2.2s gap between FCP and Speed Index on throttled
-        mobile, with fonts making up 81% of the first-load payload.
-     3. The latin subsets are declared explicitly, so the built CSS stops
-        referencing cyrillic / greek / vietnamese files no visitor loads.
+   Declared by hand rather than via @fontsource CSS imports, for three reasons:
+     1. font-display cannot be overridden later, so we own the @font-face blocks.
+     2. The latin subset is the only one declared, so the built CSS never
+        references cyrillic / greek / vietnamese files nobody loads.
+     3. All three latin files are preloaded in Base.astro.
 
-   Lexend and Inter are additionally preloaded in Base.astro. `crossorigin` is
-   required on a font preload even same-origin: the fetch is made in CORS mode.
-*/
+   `crossorigin` is required on a font preload even same-origin: the fetch is
+   made in CORS mode.
+   ========================================================================= */
 @font-face {
-	font-family: "Lexend Variable";
+	font-family: "Monoton";
 	font-style: normal;
-	font-display: optional;
-	font-weight: 100 900;
-	src: url("@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2")
-		format("woff2-variations");
+	font-display: swap;
+	font-weight: 400;
+	src: url("@fontsource/monoton/files/monoton-latin-400-normal.woff2")
+		format("woff2");
 	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
 		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
 		U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-	font-family: "Lexend Variable";
+	font-family: "Bebas Neue";
 	font-style: normal;
-	font-display: optional;
-	font-weight: 100 900;
-	src: url("@fontsource-variable/lexend/files/lexend-latin-ext-wght-normal.woff2")
-		format("woff2-variations");
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-	font-family: "Inter Variable";
-	font-style: normal;
-	font-display: optional;
-	font-weight: 100 900;
-	src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
-		format("woff2-variations");
+	font-display: swap;
+	font-weight: 400;
+	src: url("@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2")
+		format("woff2");
 	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
 		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
 		U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-	font-family: "Inter Variable";
+	font-family: "Outfit Variable";
 	font-style: normal;
-	font-display: optional;
+	font-display: swap;
 	font-weight: 100 900;
-	src: url("@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2")
-		format("woff2-variations");
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-	font-family: "JetBrains Mono Variable";
-	font-style: normal;
-	font-display: optional;
-	font-weight: 100 800;
-	src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+	src: url("@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2")
 		format("woff2-variations");
 	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
 		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
@@ -76,101 +52,105 @@
 }
 
 /* ============================================================================
-   Rosé Pine — adapted from rospinetheme.com
+   Palette — Rosé Pine base, Miami neon on top
 
-   Design philosophy borrowed:
-     · deep desaturated purple-navy base, never pure black
-     · a dusty low-saturation accent palette used SPARINGLY
-     · soft highlight borders instead of hard lines
-     · quiet, readable type over oversized display treatments
-     · motion in CSS, not JavaScript
+   Deep desaturated purple-navy in the dark "Miami after dark"; warm cream in
+   the light "daytime Miami". Vice City accents are layered on as glow,
+   borders, shadows and ink, never as a replacement for the readable base.
 
-   Architecture borrowed:
-     · three variants declared once, swapped by :root / media query / [data-theme]
-     · a spacing + radius scale in custom properties
-     · staggered entrance animation via a --stagger index
+   Two accent sets per scheme:
+     --color-<name>       bright neon, for decoration, glows, borders, washes
+     --color-<name>-ink   darkened/lifted until it clears WCAG AA as text
 
-   One deliberate deviation. Rosé Pine's Dawn accents are unusable as text on
-   the light surface (gold 2.05:1, rose 2.60, foam 3.14, iris 3.47, love 3.84).
-   So each scheme exposes two accent sets:
-     --color-<name>       pure upstream value, for non-text decoration
-     --color-<name>-ink   darkened until it clears WCAG AA, for anything read
-   Every ratio below was measured in a browser, not estimated.
+   Measured ratios (from the original build, on base / surface):
+     dark  neon pink 5.46 / 5.10, cyan 11.08 / 10.35, purple 5.43 / 5.07,
+           orange 7.53 / 7.03, yellow 12.25 / 11.44
+     light magenta 5.98 / 6.29, teal 5.34 / 5.62, purple 7.17 / 7.54,
+           orange 4.94 / 5.19, gold 4.68 / 4.92
    ========================================================================= */
 
 @theme {
-	/* ── Page ───────────────────────────────────────────────────────── */
-	--spacing-page-gutter: 1rem;
-	--spacing-page-max-inline-size: 75rem;
-	--spacing-page-start: 3rem;
-	--spacing-section-gap: 4rem;
-
-	/* ── Card ───────────────────────────────────────────────────────── */
-	--spacing-card-gutter: 1.5rem;
-	--radius-card: 1rem;
-	--radius-card-inner: 0.75rem;
-	--radius-pill: 100vmax;
-
 	/* ── Type ───────────────────────────────────────────────────────── */
-	--font-display: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
-	--font-body: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
-	--font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+	--font-hero: "Monoton", ui-sans-serif, system-ui, sans-serif;
+	--font-display: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
+	--font-body: "Outfit Variable", "Outfit", ui-sans-serif, system-ui, sans-serif;
 
-	/* ── Rose Pine · main (dark) ────────────────────────────────────── */
-	--color-main-base: #191724;
-	--color-main-surface: #1f1d2e;
-	--color-main-overlay: #26233a;
-	--color-main-muted: #8f8ba1;
-	--color-main-subtle: #908caa;
-	--color-main-text: #e0def4;
-	--color-main-love: #eb6f92;
-	--color-main-gold: #f6c177;
-	--color-main-rose: #ebbcba;
-	--color-main-pine: #31748f;
-	--color-main-foam: #9ccfd8;
-	--color-main-iris: #c4a7e7;
-	--color-main-highlight-low: #21202e;
-	--color-main-highlight-med: #403d52;
-	--color-main-highlight-high: #524f67;
+	/* ── Rosé Pine · main (dark) primitives ─────────────────────────── */
+	--color-main-base: oklch(0.2134 0.0255 291.13);
+	--color-main-surface: oklch(0.2413 0.0322 289.14);
+	--color-main-overlay: oklch(0.2708 0.0423 289.23);
+	--color-main-muted: oklch(0.6476 0.0327 293.81);
+	--color-main-subtle: oklch(0.6539 0.0444 291.23);
+	--color-main-text: oklch(0.9088 0.0299 289.97);
+	--color-main-love: oklch(0.6977 0.1565 4.22);
+	--color-main-gold: oklch(0.8429 0.1100 74.60);
+	--color-main-rose: oklch(0.8363 0.0544 21.14);
+	--color-main-pine: oklch(0.5277 0.0793 227.72);
+	--color-main-foam: oklch(0.8219 0.0543 209.56);
+	--color-main-iris: oklch(0.7760 0.0945 304.99);
+	--color-main-highlight-low: oklch(0.2512 0.0263 287.62);
+	--color-main-highlight-med: oklch(0.3717 0.0358 291.10);
+	--color-main-highlight-high: oklch(0.4399 0.0392 290.42);
 
-	/* ── Rose Pine · dawn (light) ───────────────────────────────────── */
-	--color-dawn-base: #faf4ed;
-	--color-dawn-surface: #fffaf3;
-	--color-dawn-overlay: #f2e9e1;
-	--color-dawn-muted: #6f6b85;
-	--color-dawn-subtle: #696580;
-	--color-dawn-text: #464261;
-	--color-dawn-love: #b4637a;
-	--color-dawn-gold: #ea9d34;
-	--color-dawn-rose: #d7827e;
-	--color-dawn-pine: #186c87;
-	--color-dawn-foam: #56949f;
-	--color-dawn-iris: #907aa9;
-	--color-dawn-highlight-low: #f4ede8;
-	--color-dawn-highlight-med: #dfdad9;
-	--color-dawn-highlight-high: #cecacd;
+	/* ── Rosé Pine · dawn (light) primitives ────────────────────────── */
+	--color-dawn-base: oklch(0.9699 0.0113 71.90);
+	--color-dawn-surface: oklch(0.9870 0.0107 76.60);
+	--color-dawn-overlay: oklch(0.9389 0.0145 64.34);
+	--color-dawn-muted: oklch(0.5409 0.0404 292.04);
+	--color-dawn-subtle: oklch(0.5205 0.0424 291.65);
+	--color-dawn-text: oklch(0.3964 0.0519 289.72);
+	--color-dawn-love: oklch(0.5989 0.1071 2.66);
+	--color-dawn-gold: oklch(0.7555 0.1459 69.74);
+	--color-dawn-rose: oklch(0.6957 0.1058 23.03);
+	--color-dawn-pine: oklch(0.4963 0.0863 225.01);
+	--color-dawn-foam: oklch(0.6289 0.0661 210.12);
+	--color-dawn-iris: oklch(0.6171 0.0738 305.70);
+	--color-dawn-highlight-low: oklch(0.9502 0.0101 58.21);
+	--color-dawn-highlight-med: oklch(0.8920 0.0057 31.06);
+	--color-dawn-highlight-high: oklch(0.8431 0.0060 334.00);
 
-	/* ── Text-safe accent variants (measured, not guessed) ──────────── */
-	/* main: love 6.07, foam 10.37, iris 8.43, gold 10.77, rose 10.45 all pass.
-	   pine does not (3.38) and is lifted to #3b92b7 -> 5.03. */
-	--color-main-love-ink: #eb6f92;
-	--color-main-pine-ink: #3b92b7;
-	/* dawn: every accent darkened. love 4.74, gold 4.68, foam 4.64,
-	   iris 4.60, rose 4.63. pine already cleared at 5.44. */
-	--color-dawn-love-ink: #a75269;
-	--color-dawn-gold-ink: #9b6111;
-	--color-dawn-rose-ink: #c63e3a;
-	--color-dawn-foam-ink: #427681;
-	--color-dawn-iris-ink: #7b659b;
-	--color-dawn-pine-ink: #186c87;
+	/* ── Rosé Pine text-safe accents ────────────────────────────────── */
+	--color-main-love-ink: var(--color-main-love);
+	--color-main-gold-ink: var(--color-main-gold);
+	--color-main-rose-ink: var(--color-main-rose);
+	--color-main-foam-ink: var(--color-main-foam);
+	--color-main-iris-ink: var(--color-main-iris);
+	--color-main-pine-ink: oklch(0.6232 0.0991 229.55);
+	--color-dawn-love-ink: oklch(0.5491 0.1140 4.42);
+	--color-dawn-gold-ink: oklch(0.5443 0.1140 67.52);
+	--color-dawn-rose-ink: oklch(0.5608 0.1733 26.12);
+	--color-dawn-foam-ink: oklch(0.5339 0.0582 212.83);
+	--color-dawn-iris-ink: oklch(0.5495 0.0856 302.39);
+	--color-dawn-pine-ink: oklch(0.4963 0.0863 225.01);
+
+	/* ── Vice City neon primitives ──────────────────────────────────── */
+	--color-neon-pink: oklch(0.6820 0.2401 353.58);
+	--color-neon-cyan: oklch(0.8346 0.1411 212.85);
+	--color-neon-purple: oklch(0.6721 0.2124 302.72);
+	--color-neon-orange: oklch(0.7500 0.1668 50.54);
+	--color-neon-yellow: oklch(0.8803 0.1348 86.06);
+
+	/* Light-mode neon inks: the same hues pushed dark enough for AA text. */
+	--color-magenta-ink: oklch(0.5067 0.1992 354.88);
+	--color-teal-ink: oklch(0.4977 0.0851 205.62);
+	--color-purple-ink: oklch(0.4617 0.1952 299.23);
+	--color-orange-ink: oklch(0.5401 0.1527 45.65);
+
+	/* Text placed on neon-filled surfaces. */
+	--color-ink-dark: oklch(0.1696 0.0187 289.34);
+	--color-ink-light: oklch(0.9870 0.0107 76.60);
 }
 
 :root {
 	color-scheme: light dark;
 
-	/* Default to Dawn, then let the OS preference win, then an explicit
-	   choice on <html data-theme> — same precedence order as upstream. */
-	--color-on-accent: #fffaf3; /* text on a love-filled button: 4.99:1 */
+	--page-gutter: 1.1rem;
+	--page-max: 78rem;
+	--section-pad: clamp(4.75rem, 9vw, 7.5rem);
+	--nav-h: 4.25rem;
+
+	/* Default to the light "daytime Miami" scheme. */
+	--color-on-accent: var(--color-ink-light);
 	--color-base: var(--color-dawn-base);
 	--color-surface: var(--color-dawn-surface);
 	--color-overlay: var(--color-dawn-overlay);
@@ -193,43 +173,64 @@
 	--color-iris-ink: var(--color-dawn-iris-ink);
 	--color-pine-ink: var(--color-dawn-pine-ink);
 
+	--color-neon-pink-ink: var(--color-magenta-ink);
+	--color-neon-cyan-ink: var(--color-teal-ink);
+	--color-neon-purple-ink: var(--color-purple-ink);
+	--color-neon-orange-ink: var(--color-orange-ink);
+	--color-neon-yellow-ink: var(--color-dawn-gold-ink);
+	--color-focus: var(--color-neon-cyan-ink);
+	--color-primary-from: var(--color-magenta-ink);
+	--color-primary-to: var(--color-purple-ink);
+
+	/* Glows are restrained in daylight so the cream page stays crisp. */
+	--glow-pink: color-mix(in oklab, var(--color-neon-pink) 26%, transparent);
+	--glow-cyan: color-mix(in oklab, var(--color-neon-cyan) 24%, transparent);
+	--glow-purple: color-mix(in oklab, var(--color-neon-purple) 24%, transparent);
+	--glow-orange: color-mix(in oklab, var(--color-neon-orange) 24%, transparent);
+	--title-chroma-a: color-mix(in oklab, var(--color-teal-ink) 26%, transparent);
+	--title-chroma-b: color-mix(in oklab, var(--color-magenta-ink) 22%, transparent);
+	--title-glow: color-mix(in oklab, var(--color-neon-orange) 24%, transparent);
+
+	/* Daytime Miami scene: peach/pink sun, teal-and-magenta grid, purple palms. */
+	--scene-glow-warm: color-mix(in oklab, var(--color-neon-pink) 18%, transparent);
+	--scene-glow-cool: color-mix(in oklab, var(--color-neon-cyan) 22%, transparent);
+	--scene-sun-top: color-mix(in oklab, var(--color-neon-yellow) 82%, var(--color-dawn-surface));
+	--scene-sun-mid: color-mix(in oklab, var(--color-neon-orange) 68%, var(--color-dawn-surface));
+	--scene-sun-bottom: color-mix(in oklab, var(--color-neon-pink) 68%, var(--color-dawn-surface));
+	--scene-sun-glow: color-mix(in oklab, var(--color-neon-orange) 30%, transparent);
+	--scene-grid-pink: color-mix(in oklab, var(--color-magenta-ink) 46%, transparent);
+	--scene-grid-cyan: color-mix(in oklab, var(--color-teal-ink) 34%, transparent);
+	--scene-palm: color-mix(in oklab, var(--color-purple-ink) 72%, var(--color-dawn-text));
+	--scene-star: color-mix(in oklab, var(--color-magenta-ink) 40%, transparent);
+
+	/* Print-style hard shadows, ticker strip, tape and halftone dots. */
+	--hard-shadow: var(--color-ink-dark);
+	--btn-hard: var(--color-ink-dark);
+	--ticker-bg: var(--color-magenta-ink);
+	--ticker-fg: var(--color-ink-light);
+	--ticker-star: var(--color-neon-yellow);
+	--tape: color-mix(in oklab, var(--color-neon-yellow) 62%, var(--color-dawn-surface));
+	--dots: color-mix(in oklab, var(--color-dawn-text) 13%, transparent);
+
+	/* CRT overlay, dialled right down in daylight. */
+	--crt-line: color-mix(in oklab, var(--color-dawn-text) 28%, transparent);
+	--crt-opacity: 0.1;
+	--crt-sweep: color-mix(in oklab, var(--color-neon-pink) 5%, transparent);
+
 	@media (width >= 40rem) {
-		--spacing-page-gutter: 1.5rem;
-		--spacing-page-start: 4rem;
+		--page-gutter: 2rem;
 	}
 
 	@media (width >= 48rem) {
-		--spacing-page-gutter: 3rem;
+		--page-gutter: 3rem;
 	}
+}
 
-	@media (prefers-color-scheme: dark) {
-		--color-on-accent: #0f0e17; /* 6.59:1 */
-		--color-base: var(--color-main-base);
-		--color-surface: var(--color-main-surface);
-		--color-overlay: var(--color-main-overlay);
-		--color-muted: var(--color-main-muted);
-		--color-subtle: var(--color-main-subtle);
-		--color-text: var(--color-main-text);
-		--color-love: var(--color-main-love);
-		--color-gold: var(--color-main-gold);
-		--color-rose: var(--color-main-rose);
-		--color-pine: var(--color-main-pine);
-		--color-foam: var(--color-main-foam);
-		--color-iris: var(--color-main-iris);
-		--color-highlight-low: var(--color-main-highlight-low);
-		--color-highlight-med: var(--color-main-highlight-med);
-		--color-highlight-high: var(--color-main-highlight-high);
-		--color-love-ink: var(--color-main-love-ink);
-		--color-gold-ink: #f6c177;
-		--color-rose-ink: #ebbcba;
-		--color-foam-ink: #9ccfd8;
-		--color-iris-ink: #c4a7e7;
-		--color-pine-ink: var(--color-main-pine-ink);
-	}
-
-	&[data-theme="main"] {
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
 		color-scheme: dark;
-		--color-on-accent: #0f0e17;
+
+		--color-on-accent: var(--color-ink-dark);
 		--color-base: var(--color-main-base);
 		--color-surface: var(--color-main-surface);
 		--color-overlay: var(--color-main-overlay);
@@ -246,121 +247,161 @@
 		--color-highlight-med: var(--color-main-highlight-med);
 		--color-highlight-high: var(--color-main-highlight-high);
 		--color-love-ink: var(--color-main-love-ink);
-		--color-gold-ink: #f6c177;
-		--color-rose-ink: #ebbcba;
-		--color-foam-ink: #9ccfd8;
-		--color-iris-ink: #c4a7e7;
+		--color-gold-ink: var(--color-main-gold-ink);
+		--color-rose-ink: var(--color-main-rose-ink);
+		--color-foam-ink: var(--color-main-foam-ink);
+		--color-iris-ink: var(--color-main-iris-ink);
 		--color-pine-ink: var(--color-main-pine-ink);
-	}
 
-	&[data-theme="dawn"] {
-		color-scheme: light;
-		--color-base: var(--color-dawn-base);
-		--color-surface: var(--color-dawn-surface);
-		--color-overlay: var(--color-dawn-overlay);
-		--color-muted: var(--color-dawn-muted);
-		--color-subtle: var(--color-dawn-subtle);
-		--color-text: var(--color-dawn-text);
-		--color-love: var(--color-dawn-love);
-		--color-gold: var(--color-dawn-gold);
-		--color-rose: var(--color-dawn-rose);
-		--color-pine: var(--color-dawn-pine);
-		--color-foam: var(--color-dawn-foam);
-		--color-iris: var(--color-dawn-iris);
-		--color-highlight-low: var(--color-dawn-highlight-low);
-		--color-highlight-med: var(--color-dawn-highlight-med);
-		--color-highlight-high: var(--color-dawn-highlight-high);
-		--color-love-ink: var(--color-dawn-love-ink);
-		--color-gold-ink: var(--color-dawn-gold-ink);
-		--color-rose-ink: var(--color-dawn-rose-ink);
-		--color-foam-ink: var(--color-dawn-foam-ink);
-		--color-iris-ink: var(--color-dawn-iris-ink);
-		--color-pine-ink: var(--color-dawn-pine-ink);
-	}
+		--color-neon-pink-ink: var(--color-neon-pink);
+		--color-neon-cyan-ink: var(--color-neon-cyan);
+		--color-neon-purple-ink: var(--color-neon-purple);
+		--color-neon-orange-ink: var(--color-neon-orange);
+		--color-neon-yellow-ink: var(--color-neon-yellow);
+		--color-focus: var(--color-neon-cyan-ink);
+		--color-primary-from: var(--color-neon-pink);
+		--color-primary-to: var(--color-neon-purple);
 
-	/* Friendly aliases for the toggle. These must come after the media
-	   query above so an explicit choice overrides the OS preference —
-	   same specificity as the [data-theme="main"] block, but later in the
-	   file, so it wins the cascade. */
-	&[data-theme="dark"] {
-		color-scheme: dark;
-		--color-on-accent: #0f0e17;
-		--color-base: var(--color-main-base);
-		--color-surface: var(--color-main-surface);
-		--color-overlay: var(--color-main-overlay);
-		--color-muted: var(--color-main-muted);
-		--color-subtle: var(--color-main-subtle);
-		--color-text: var(--color-main-text);
-		--color-love: var(--color-main-love);
-		--color-gold: var(--color-main-gold);
-		--color-rose: var(--color-main-rose);
-		--color-pine: var(--color-main-pine);
-		--color-foam: var(--color-main-foam);
-		--color-iris: var(--color-main-iris);
-		--color-highlight-low: var(--color-main-highlight-low);
-		--color-highlight-med: var(--color-main-highlight-med);
-		--color-highlight-high: var(--color-main-highlight-high);
-		--color-love-ink: var(--color-main-love-ink);
-		--color-gold-ink: #f6c177;
-		--color-rose-ink: #ebbcba;
-		--color-foam-ink: #9ccfd8;
-		--color-iris-ink: #c4a7e7;
-		--color-pine-ink: var(--color-main-pine-ink);
-	}
+		--glow-pink: color-mix(in oklab, var(--color-neon-pink) 48%, transparent);
+		--glow-cyan: color-mix(in oklab, var(--color-neon-cyan) 42%, transparent);
+		--glow-purple: color-mix(in oklab, var(--color-neon-purple) 46%, transparent);
+		--glow-orange: color-mix(in oklab, var(--color-neon-orange) 44%, transparent);
+		--title-chroma-a: color-mix(in oklab, var(--color-neon-cyan) 52%, transparent);
+		--title-chroma-b: color-mix(in oklab, var(--color-neon-pink) 42%, transparent);
+		--title-glow: color-mix(in oklab, var(--color-neon-pink) 55%, transparent);
 
-	&[data-theme="light"] {
-		color-scheme: light;
-		--color-on-accent: #fffaf3;
-		--color-base: var(--color-dawn-base);
-		--color-surface: var(--color-dawn-surface);
-		--color-overlay: var(--color-dawn-overlay);
-		--color-muted: var(--color-dawn-muted);
-		--color-subtle: var(--color-dawn-subtle);
-		--color-text: var(--color-dawn-text);
-		--color-love: var(--color-dawn-love);
-		--color-gold: var(--color-dawn-gold);
-		--color-rose: var(--color-dawn-rose);
-		--color-pine: var(--color-dawn-pine);
-		--color-foam: var(--color-dawn-foam);
-		--color-iris: var(--color-dawn-iris);
-		--color-highlight-low: var(--color-dawn-highlight-low);
-		--color-highlight-med: var(--color-dawn-highlight-med);
-		--color-highlight-high: var(--color-dawn-highlight-high);
-		--color-love-ink: var(--color-dawn-love-ink);
-		--color-gold-ink: var(--color-dawn-gold-ink);
-		--color-rose-ink: var(--color-dawn-rose-ink);
-		--color-foam-ink: var(--color-dawn-foam-ink);
-		--color-iris-ink: var(--color-dawn-iris-ink);
-		--color-pine-ink: var(--color-dawn-pine-ink);
+		--scene-glow-warm: color-mix(in oklab, var(--color-neon-pink) 46%, transparent);
+		--scene-glow-cool: color-mix(in oklab, var(--color-neon-cyan) 34%, transparent);
+		--scene-sun-top: var(--color-neon-yellow);
+		--scene-sun-mid: var(--color-neon-orange);
+		--scene-sun-bottom: var(--color-neon-pink);
+		--scene-sun-glow: color-mix(in oklab, var(--color-neon-orange) 50%, transparent);
+		--scene-grid-pink: color-mix(in oklab, var(--color-neon-pink) 62%, transparent);
+		--scene-grid-cyan: color-mix(in oklab, var(--color-neon-cyan) 52%, transparent);
+		--scene-palm: color-mix(in oklab, var(--color-main-base) 82%, var(--color-neon-purple));
+
+		--hard-shadow: var(--color-neon-pink);
+		--btn-hard: var(--color-neon-cyan);
+		--ticker-bg: var(--color-neon-pink);
+		--ticker-fg: var(--color-ink-dark);
+		--ticker-star: var(--color-ink-dark);
+		--tape: color-mix(in oklab, var(--color-neon-yellow) 58%, var(--color-main-surface));
+		--dots: color-mix(in oklab, var(--color-main-text) 11%, transparent);
+
+		--crt-line: color-mix(in oklab, var(--color-main-text) 26%, transparent);
+		--crt-opacity: 0.16;
+		--crt-sweep: color-mix(in oklab, var(--color-neon-cyan) 5%, transparent);
 	}
+}
+
+/* Explicit toggle choices override the OS preference (later in the cascade). */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+
+	--color-on-accent: var(--color-ink-dark);
+	--color-base: var(--color-main-base);
+	--color-surface: var(--color-main-surface);
+	--color-overlay: var(--color-main-overlay);
+	--color-muted: var(--color-main-muted);
+	--color-subtle: var(--color-main-subtle);
+	--color-text: var(--color-main-text);
+	--color-love: var(--color-main-love);
+	--color-gold: var(--color-main-gold);
+	--color-rose: var(--color-main-rose);
+	--color-pine: var(--color-main-pine);
+	--color-foam: var(--color-main-foam);
+	--color-iris: var(--color-main-iris);
+	--color-highlight-low: var(--color-main-highlight-low);
+	--color-highlight-med: var(--color-main-highlight-med);
+	--color-highlight-high: var(--color-main-highlight-high);
+	--color-love-ink: var(--color-main-love-ink);
+	--color-gold-ink: var(--color-main-gold-ink);
+	--color-rose-ink: var(--color-main-rose-ink);
+	--color-foam-ink: var(--color-main-foam-ink);
+	--color-iris-ink: var(--color-main-iris-ink);
+	--color-pine-ink: var(--color-main-pine-ink);
+
+	--color-neon-pink-ink: var(--color-neon-pink);
+	--color-neon-cyan-ink: var(--color-neon-cyan);
+	--color-neon-purple-ink: var(--color-neon-purple);
+	--color-neon-orange-ink: var(--color-neon-orange);
+	--color-neon-yellow-ink: var(--color-neon-yellow);
+	--color-focus: var(--color-neon-cyan-ink);
+	--color-primary-from: var(--color-neon-pink);
+	--color-primary-to: var(--color-neon-purple);
+
+	--glow-pink: color-mix(in oklab, var(--color-neon-pink) 48%, transparent);
+	--glow-cyan: color-mix(in oklab, var(--color-neon-cyan) 42%, transparent);
+	--glow-purple: color-mix(in oklab, var(--color-neon-purple) 46%, transparent);
+	--glow-orange: color-mix(in oklab, var(--color-neon-orange) 44%, transparent);
+	--title-chroma-a: color-mix(in oklab, var(--color-neon-cyan) 52%, transparent);
+	--title-chroma-b: color-mix(in oklab, var(--color-neon-pink) 42%, transparent);
+	--title-glow: color-mix(in oklab, var(--color-neon-pink) 55%, transparent);
+
+	--scene-glow-warm: color-mix(in oklab, var(--color-neon-pink) 46%, transparent);
+	--scene-glow-cool: color-mix(in oklab, var(--color-neon-cyan) 34%, transparent);
+	--scene-sun-top: var(--color-neon-yellow);
+	--scene-sun-mid: var(--color-neon-orange);
+	--scene-sun-bottom: var(--color-neon-pink);
+	--scene-sun-glow: color-mix(in oklab, var(--color-neon-orange) 50%, transparent);
+	--scene-grid-pink: color-mix(in oklab, var(--color-neon-pink) 62%, transparent);
+	--scene-grid-cyan: color-mix(in oklab, var(--color-neon-cyan) 52%, transparent);
+	--scene-palm: color-mix(in oklab, var(--color-main-base) 82%, var(--color-neon-purple));
+
+	--hard-shadow: var(--color-neon-pink);
+	--btn-hard: var(--color-neon-cyan);
+	--ticker-bg: var(--color-neon-pink);
+	--ticker-fg: var(--color-ink-dark);
+	--ticker-star: var(--color-ink-dark);
+	--tape: color-mix(in oklab, var(--color-neon-yellow) 58%, var(--color-main-surface));
+	--dots: color-mix(in oklab, var(--color-main-text) 11%, transparent);
+
+	--crt-line: color-mix(in oklab, var(--color-main-text) 26%, transparent);
+	--crt-opacity: 0.16;
+	--crt-sweep: color-mix(in oklab, var(--color-neon-cyan) 5%, transparent);
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
 }
 
 /* ── Base ──────────────────────────────────────────────────────────── */
 @layer base {
 	* {
-		border-color: var(--color-highlight-low);
+		border-color: var(--color-highlight-med);
 	}
 
 	html {
 		scroll-behavior: smooth;
-		scroll-padding-top: 6rem;
+		scroll-padding-top: calc(var(--nav-h) + 1.25rem);
 		-webkit-text-size-adjust: 100%;
+		overflow-x: clip;
 	}
 
 	body {
+		/* Halftone dot paper + flat base: texture instead of gradient wash. */
 		background-color: var(--color-base);
+		background-image: radial-gradient(var(--dots) 1px, transparent 1.3px);
+		background-size: 22px 22px;
 		color: var(--color-text);
 		font-family: var(--font-body);
 		font-weight: 400;
-		line-height: 1.6;
+		line-height: 1.65;
 		-webkit-font-smoothing: antialiased;
+		overflow-x: clip;
+	}
+
+	@media (width < 48rem) {
+		body {
+			background-size: 16px 16px;
+		}
 	}
 
 	:where(h1, h2, h3, h4) {
 		font-family: var(--font-display);
-		font-weight: 600;
-		line-height: 1.15;
-		letter-spacing: -0.02em;
+		font-weight: 400;
+		line-height: 0.9;
+		letter-spacing: 0.012em;
 		text-wrap: balance;
 	}
 
@@ -368,10 +409,14 @@
 		text-wrap: pretty;
 	}
 
-	code,
-	pre,
-	.font-mono {
-		font-family: var(--font-mono);
+	img {
+		max-inline-size: 100%;
+		block-size: auto;
+	}
+
+	::selection {
+		background-color: var(--color-neon-pink);
+		color: var(--color-ink-dark);
 	}
 
 	a,
@@ -383,11 +428,11 @@
 		cursor: pointer;
 	}
 
-	/* Visible focus everywhere, keyboard-only. */
+	/* Visible focus everywhere, keyboard-only; cyan passes AA in both. */
 	:focus-visible {
-		outline: 2px solid var(--color-love-ink);
+		outline: 2px solid var(--color-focus);
 		outline-offset: 3px;
-		border-radius: 4px;
+		border-radius: 1px;
 	}
 }
 
@@ -395,155 +440,221 @@
 @layer components {
 	.shell {
 		width: 100%;
-		max-inline-size: var(--spacing-page-max-inline-size);
+		max-inline-size: var(--page-max);
 		margin-inline: auto;
-		padding-inline: var(--spacing-page-gutter);
+		padding-inline: var(--page-gutter);
 	}
 
-	/* Section eyebrow: small mono label with a leading tick. */
-	.eyebrow {
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--color-love-ink);
-	}
-
-	/* Section rhythm: eyebrow, title, optional lede. */
 	.section {
-		padding-block: var(--spacing-section-gap);
+		position: relative;
+		padding-block: var(--section-pad);
+	}
+
+	.eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0;
+		color: var(--color-neon-pink-ink);
+		font-family: var(--font-display);
+		font-size: 1.05rem;
+		font-weight: 400;
+		letter-spacing: 0.22em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.eyebrow::before {
+		content: "✦";
+		font-family: var(--font-body);
+		font-size: 0.7em;
+		letter-spacing: 0;
+		color: var(--color-neon-cyan-ink);
+		text-shadow: 0 0 0.55rem var(--glow-cyan);
 	}
 
 	.section__title {
-		font-size: clamp(1.75rem, 4vw, 2.5rem);
-		font-weight: 600;
-		letter-spacing: -0.025em;
-		line-height: 1.15;
-		margin-block: 0.5rem 0;
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(3.1rem, 7.2vw, 5.75rem);
+		font-weight: 400;
+		line-height: 0.84;
+		letter-spacing: 0.012em;
+		text-transform: uppercase;
+		color: var(--color-text);
+		text-shadow:
+			0.022em 0 0 var(--title-chroma-a),
+			-0.022em 0 0 var(--title-chroma-b),
+			0 0 0.55rem var(--title-glow);
 	}
 
 	.section__lede {
-		max-inline-size: 56ch;
+		max-inline-size: 44ch;
+		margin: 1.35rem 0 0;
 		color: var(--color-subtle);
-		font-size: 1.0625rem;
-		margin-block-start: 0.75rem;
+		font-size: clamp(1rem, 1.4vw, 1.13rem);
+		line-height: 1.65;
 	}
 
-	/* Panel: soft rounded card on the surface colour. */
-	.panel {
-		background-color: var(--color-surface);
-		border: 1px solid var(--color-highlight-low);
-		border-radius: var(--radius-card);
-		padding: var(--spacing-card-gutter);
-		box-shadow:
-			0 1px 2px color-mix(in oklab, var(--color-base) 40%, transparent),
-			0 8px 24px -14px color-mix(in oklab, var(--color-base) 60%, transparent);
-		transition: border-color 200ms ease;
+	/* Outline type, with a readable muted fill as fallback. */
+	.outline-text {
+		color: color-mix(in oklab, var(--color-muted) 58%, transparent);
 	}
 
-	.panel:hover {
-		border-color: var(--color-highlight-med);
+	@supports (-webkit-text-stroke: 1px black) {
+		.outline-text {
+			color: transparent;
+			-webkit-text-stroke: 0.03em var(--color-text);
+		}
 	}
 
-	/* Chip: a whisper of accent over the surface, never a saturated block. */
-	.chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		padding: 0.25rem 0.7rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 500;
-		line-height: 1.5;
-		color: var(--color-text);
-		background-color: color-mix(
-			in oklab,
-			var(--chip-accent, var(--color-highlight-med)) 14%,
-			var(--color-surface)
-		);
-		border: 1px solid
-			color-mix(
-				in oklab,
-				var(--chip-accent, var(--color-highlight-med)) 30%,
-				transparent
-			);
-	}
-
-	/* Buttons */
+	/* ── Buttons: chunky print labels with a hard offset shadow ─────── */
 	.btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		min-block-size: 2.75rem;
-		padding-inline: 1.25rem;
-		border-radius: var(--radius-pill);
-		font-weight: 500;
+		min-block-size: 2.95rem;
+		padding: 0.68rem 1.2rem 0.6rem;
+		border: 2px solid var(--color-text);
+		border-radius: 0;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0.13em;
+		text-transform: uppercase;
 		text-decoration: none;
-		border: 1px solid transparent;
+		box-shadow: 0.26rem 0.26rem 0 var(--btn-hard, var(--hard-shadow));
 		transition:
-			background-color 200ms ease,
-			border-color 200ms ease,
-			transform 200ms ease;
+			translate 180ms cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 180ms ease,
+			background-color 180ms ease,
+			border-color 180ms ease,
+			color 180ms ease;
+	}
+
+	.btn:hover {
+		translate: -0.14rem -0.14rem;
+		box-shadow:
+			0.4rem 0.4rem 0 var(--btn-hard, var(--hard-shadow)),
+			0 0 1.15rem -0.45rem var(--glow-cyan);
 	}
 
 	.btn:active {
-		transform: translateY(1px);
+		translate: 0.18rem 0.18rem;
+		box-shadow: 0 0 0 var(--btn-hard, var(--hard-shadow));
+		transition-duration: 90ms;
+	}
+
+	.btn__arrow {
+		display: inline-block;
+		font-family: var(--font-body);
+		font-size: 0.86em;
+		letter-spacing: 0;
+		line-height: 1;
+		transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.btn:hover .btn__arrow {
+		translate: 0.14rem -0.14rem;
 	}
 
 	.btn--primary {
-		background-color: var(--color-love-ink);
 		color: var(--color-on-accent);
-	}
-
-	.btn--primary:hover {
-		background-color: var(--color-love);
+		background-color: var(--color-primary-from);
+		background-image: linear-gradient(
+			108deg,
+			var(--color-primary-from) 6%,
+			var(--color-primary-to) 94%
+		);
 	}
 
 	.btn--ghost {
-		background-color: var(--color-surface);
-		border-color: var(--color-highlight-med);
 		color: var(--color-text);
+		background-color: var(--color-surface);
+		border-color: var(--color-text);
+		box-shadow: 0.22rem 0.22rem 0 var(--color-neon-pink);
 	}
 
 	.btn--ghost:hover {
-		border-color: var(--color-highlight-high);
-		background-color: var(--color-overlay);
+		background-color: color-mix(in oklab, var(--color-neon-cyan) 15%, var(--color-surface));
+		box-shadow:
+			0.4rem 0.4rem 0 var(--color-neon-pink),
+			0 0 1.15rem -0.45rem var(--glow-cyan);
+	}
+
+	.btn--bare {
+		padding-inline: 0.15rem;
+		border-color: transparent;
+		background: transparent;
+		color: var(--color-text);
+		box-shadow: none;
+	}
+
+	.btn--bare:hover {
+		translate: 0.12rem -0.12rem;
+		color: var(--color-neon-cyan-ink);
+		box-shadow: none;
+	}
+
+	.sr-only {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
 	}
 
 }
 
 /* ── Motion ────────────────────────────────────────────────────────────
-   Replaces the `motion` library entirely: a --stagger index on each item
-   times a fixed step. Costs nothing in bytes and honours reduced-motion. */
+   Hero entrance uses a CSS-only --stagger index. Ambient loops are
+   transform/opacity only. Colour and glow state changes are transitions. */
 @layer utilities {
 	.animate-enter {
 		opacity: 0;
-		animation: enter 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+		animation: enter 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 		animation-delay: calc(var(--stagger, 0) * 90ms);
 	}
 
 	@keyframes enter {
 		from {
 			opacity: 0;
-			transform: translateY(12px);
+			translate: 0 20px;
 		}
 		to {
 			opacity: 1;
-			transform: none;
+			translate: 0 0;
 		}
 	}
+}
 
-	@media (prefers-reduced-motion: reduce) {
-		html {
-			scroll-behavior: auto;
-		}
+/* Reduced motion: kill ambient loops and transitions, keep entrance content
+   visible. */
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto !important;
+	}
 
-		.animate-enter {
-			animation-delay: 0ms !important;
-			animation-duration: 1ms !important;
-		}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0ms !important;
+		scroll-behavior: auto !important;
+	}
+
+	.animate-enter {
+		opacity: 1 !important;
+		translate: none !important;
+		animation: none !important;
 	}
 }

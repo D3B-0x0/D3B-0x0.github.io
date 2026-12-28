@@ -1,58 +1,272 @@
 ---
 import { ABILITIES } from "../data/site";
+
+// Arcade row accents, cycled. Bright neon stays AA on the dark band in both schemes.
+const ROW_ACCENTS = ["pink", "cyan", "yellow", "purple", "orange", "cyan"] as const;
+const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
-<section id="what-i-do" class="section">
+<section id="what-i-do" class="section what">
 	<div class="shell">
-		<p class="eyebrow">What I can do</p>
-		<h2 class="section__title">Stuff I'm comfortable with</h2>
-		<p class="section__lede">
-			A short list of things I can work on today. I'm still learning the rest.
-		</p>
+		<header class="what__head">
+			<div>
+				<p class="eyebrow">What I can do</p>
+				<h2 class="section__title what__title">Stuff I'm<br />comfortable with</h2>
+			</div>
+			<p class="what__lede">
+				A short list of things I can work on today. I'm still learning the rest.
+			</p>
+		</header>
 
-		<ul class="abilities" role="list">
+		<div class="what__legend" aria-hidden="true">
+			<span>No.</span>
+			<span>Skill</span>
+			<span>Field notes</span>
+		</div>
+
+		<ol class="menu" role="list">
 			{
 				ABILITIES.map((ability, i) => (
 					<li
-						class="panel ability animate-enter"
-						style={`--stagger: ${i % 3}`}
+						class="menu__row"
+						style={`--row-accent: var(--color-neon-${ROW_ACCENTS[i % ROW_ACCENTS.length]})`}
 					>
-						<h3 class="ability__title">{ability.title}</h3>
-						<p class="ability__body">{ability.body}</p>
+						<span class="menu__num" aria-hidden="true">{pad(i + 1)}</span>
+						<h3 class="menu__title">{ability.title}</h3>
+						<p class="menu__body">{ability.body}</p>
 					</li>
 				))
 			}
-		</ul>
+		</ol>
 	</div>
 </section>
 
 <style>
-	.abilities {
+	.what {
+		position: relative;
+		isolation: isolate;
+		overflow: clip;
+		background-color: var(--color-ink-dark);
+		background-image: radial-gradient(
+			color-mix(in oklab, var(--color-ink-light) 9%, transparent) 1px,
+			transparent 1.4px
+		);
+		background-size: 20px 20px;
+		color: var(--color-ink-light);
+	}
+
+	/* Striped hazard tape framing the dark band. */
+	.what::before,
+	.what::after {
+		content: "";
+		position: absolute;
+		inset-inline: 0;
+		z-index: 2;
+		block-size: 0.4rem;
+		pointer-events: none;
+		background-image: repeating-linear-gradient(
+			135deg,
+			var(--color-neon-pink) 0 12px,
+			var(--color-ink-dark) 12px 24px
+		);
+	}
+
+	.what::before {
+		inset-block-start: 0;
+	}
+
+	.what::after {
+		inset-block-end: 0;
+		background-image: repeating-linear-gradient(
+			135deg,
+			var(--color-neon-cyan) 0 12px,
+			var(--color-ink-dark) 12px 24px
+		);
+	}
+
+	.what .eyebrow {
+		color: var(--color-neon-cyan);
+	}
+
+	.what .eyebrow::before {
+		color: var(--color-neon-pink);
+		text-shadow: none;
+	}
+
+	.what__head {
 		display: grid;
-		gap: 1rem;
+		gap: 1.35rem;
+		align-items: end;
+		margin-block-end: clamp(2rem, 5vw, 3.25rem);
+	}
+
+	.what__head > div {
+		min-inline-size: 0;
+	}
+
+	.what__title {
+		margin-block-start: 1rem;
+		color: var(--color-ink-light);
+		text-shadow:
+			0.026em 0 0 var(--color-neon-cyan),
+			-0.02em 0 0 var(--color-neon-pink),
+			0.065em 0.065em 0 var(--color-neon-purple);
+	}
+
+	.what__lede {
+		margin: 0;
+		max-inline-size: 36ch;
+		color: color-mix(in oklab, var(--color-ink-light) 76%, var(--color-ink-dark));
+		font-size: clamp(1rem, 1.25vw, 1.12rem);
+		line-height: 1.65;
+	}
+
+	.what__legend {
+		display: none;
+		grid-template-columns: 3.5rem minmax(0, 0.85fr) minmax(0, 1.15fr);
+		column-gap: 1.5rem;
+		padding: 0 0.9rem 0.65rem;
+		color: color-mix(in oklab, var(--color-ink-light) 60%, var(--color-ink-dark));
+		font-family: var(--font-display);
+		font-size: 0.9rem;
+		letter-spacing: 0.22em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.menu {
 		padding: 0;
-		margin-block-start: 2rem;
+		margin: 0;
+		list-style: none;
+		border-block-start: 2px solid color-mix(in oklab, var(--color-ink-light) 68%, transparent);
 	}
 
-	.ability__title {
-		font-size: 1.125rem;
-		margin-block-end: 0.5rem;
+	.menu__row {
+		position: relative;
+		display: grid;
+		grid-template-columns: 2.6rem minmax(0, 1fr);
+		grid-template-areas:
+			"num title"
+			"num body";
+		column-gap: 0.9rem;
+		row-gap: 0.35rem;
+		padding: 1.25rem 0.75rem 1.3rem;
+		border-block-end: 1px solid color-mix(in oklab, var(--color-ink-light) 24%, transparent);
+		transition:
+			background-color 160ms ease,
+			color 160ms ease,
+			translate 160ms cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 160ms ease;
 	}
 
-	.ability__body {
-		color: var(--color-subtle);
-		font-size: 0.9375rem;
+	.menu__row:last-child {
+		border-block-end: 2px solid color-mix(in oklab, var(--color-ink-light) 68%, transparent);
 	}
 
-	@media (min-width: 40rem) {
-		.abilities {
-			grid-template-columns: repeat(2, 1fr);
+	/* Arcade cursor: selected row flips to neon pink with a cyan dropout. */
+	.menu__row:hover {
+		z-index: 1;
+		translate: -0.2rem -0.2rem;
+		background-color: var(--color-neon-pink);
+		color: var(--color-ink-dark);
+		border-color: transparent;
+		box-shadow: 0.38rem 0.38rem 0 var(--color-neon-cyan);
+	}
+
+	.menu__num {
+		grid-area: num;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		color: var(--row-accent, var(--color-neon-cyan));
+		font-family: var(--font-display);
+		font-size: clamp(1.8rem, 3vw, 2.45rem);
+		line-height: 0.8;
+		letter-spacing: 0.04em;
+		transition: color 160ms ease;
+	}
+
+	.menu__num::before {
+		content: "▶";
+		font-family: var(--font-body);
+		font-size: 0.42em;
+		line-height: 1;
+		color: var(--color-ink-dark);
+		opacity: 0;
+		translate: -0.35rem 0;
+		transition:
+			opacity 160ms ease,
+			translate 160ms ease;
+	}
+
+	.menu__row:hover .menu__num {
+		color: var(--color-ink-dark);
+	}
+
+	.menu__row:hover .menu__num::before {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	.menu__title {
+		grid-area: title;
+		margin: 0;
+		color: var(--color-ink-light);
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.7vw, 2.15rem);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0.045em;
+		text-transform: uppercase;
+		transition: color 160ms ease;
+	}
+
+	.menu__body {
+		grid-area: body;
+		margin: 0;
+		color: color-mix(in oklab, var(--color-ink-light) 72%, var(--color-ink-dark));
+		font-size: 0.98rem;
+		line-height: 1.6;
+		transition: color 160ms ease;
+	}
+
+	.menu__row:hover .menu__title,
+	.menu__row:hover .menu__body {
+		color: var(--color-ink-dark);
+	}
+
+	@media (min-width: 52rem) {
+		.what__head {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+			column-gap: 3rem;
 		}
-	}
 
-	@media (min-width: 64rem) {
-		.abilities {
-			grid-template-columns: repeat(3, 1fr);
+		.what__lede {
+			justify-self: end;
+			text-align: end;
+		}
+
+		.what__legend {
+			display: grid;
+		}
+
+		.menu__row {
+			grid-template-columns: 3.5rem minmax(0, 0.85fr) minmax(0, 1.15fr);
+			grid-template-areas: "num title body";
+			align-items: baseline;
+			column-gap: 1.5rem;
+			padding: 1.35rem 0.9rem 1.3rem;
+		}
+
+		.menu__num {
+			flex-direction: row;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 2rem;
+		}
+
+		.menu__body {
+			font-size: 1rem;
 		}
 	}
 </style>

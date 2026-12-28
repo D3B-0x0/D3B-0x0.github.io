@@ -1,114 +1,476 @@
 ---
 import { SITE } from "../data/site";
+import Ticker from "./Ticker.astro";
+
+// Stylised palm silhouette, drawn once and reused for both sides of the scene.
+const PALM_PATHS = [
+	"M110 300 C108 256 116 210 108 158 L119 152 C130 208 124 258 136 300 Z",
+	"M114 156 C92 118 58 98 18 94 C54 110 84 132 106 164 Z",
+	"M113 158 C80 140 42 144 6 166 C46 158 82 162 110 170 Z",
+	"M112 162 C80 170 48 190 24 224 C56 198 86 180 114 172 Z",
+	"M114 154 C102 116 108 76 128 40 C125 82 121 120 120 156 Z",
+	"M118 154 C134 114 164 88 204 82 C170 100 142 124 124 162 Z",
+	"M120 158 C154 138 192 142 216 162 C182 158 150 162 122 170 Z",
+	"M120 162 C154 170 182 192 200 226 C172 200 144 182 118 172 Z",
+	"M116 158 C110 172 102 184 92 194 C108 188 117 176 122 162 Z",
+];
+
+const TICKER_ITEMS = [
+	"Durgapur, India",
+	"Linux",
+	"Self-hosting",
+	"Networking",
+	"Containers",
+	"Homelab",
+	"Break it · Fix it",
+	"Open source",
+];
+
+// 12-point poster burst, generated once instead of hand-typing 24 coordinates.
+const BURST_POINTS = Array.from({ length: 24 }, (_, i) => {
+	const angle = (Math.PI * 2 * i) / 24 - Math.PI / 2;
+	const radius = i % 2 === 0 ? 48 : 35;
+	const x = (50 + radius * Math.cos(angle)).toFixed(1);
+	const y = (50 + radius * Math.sin(angle)).toFixed(1);
+	return `${x},${y}`;
+}).join(" ");
 ---
 
 <section id="top" class="hero">
-	<div class="shell hero__inner">
-		<div class="hero__text">
-			<p class="eyebrow animate-enter" style="--stagger: 0">
-				{SITE.location}
-			</p>
+	<div class="hero__scene" aria-hidden="true">
+		<div class="hero__sky"></div>
+		<div class="hero__stars"></div>
+		<div class="hero__sun"></div>
 
-			<h1 class="hero__title animate-enter" style="--stagger: 1">
-				{SITE.name}<span class="hero__accent">.</span>
+		<div class="hero__grid">
+			<div class="hero__grid-plane">
+				<div class="hero__grid-lines"></div>
+			</div>
+		</div>
+
+		<svg
+			class="hero__palm hero__palm--left"
+			viewBox="0 0 220 300"
+			focusable="false"
+			aria-hidden="true">
+			{PALM_PATHS.map((d) => <path d={d} />)}
+		</svg>
+		<svg
+			class="hero__palm hero__palm--right"
+			viewBox="0 0 220 300"
+			focusable="false"
+			aria-hidden="true">
+			{PALM_PATHS.map((d) => <path d={d} />)}
+		</svg>
+	</div>
+
+	<div class="shell hero__inner">
+		<div class="hero__meta animate-enter" style="--stagger: 0">
+			<p class="eyebrow">{SITE.location}</p>
+			<p class="hero__meta-note" aria-hidden="true">{SITE.handle} // personal site</p>
+		</div>
+
+		<div class="hero__composition">
+			<p class="hero__hello animate-enter" style="--stagger: 1">Hello, I'm</p>
+
+			<h1 class="hero__title animate-enter" style="--stagger: 2">
+				<span class="sr-only">{SITE.name} ({SITE.handle})</span>
+				<span class="hero__name" aria-hidden="true">{SITE.name}</span>
+				<span class="hero__aka" aria-hidden="true">aka {SITE.handle}</span>
 			</h1>
 
-			<p class="hero__lede animate-enter" style="--stagger: 2">
-				{SITE.role}
-			</p>
+			<p class="hero__role animate-enter" style="--stagger: 3">{SITE.role}</p>
 
-			<p class="hero__body animate-enter" style="--stagger: 3">
-				{SITE.intro}
-			</p>
+			<figure class="hero__figure animate-enter" style="--stagger: 3">
+				<span class="hero__burst" aria-hidden="true">
+					<svg viewBox="0 0 100 100" focusable="false">
+						<polygon points={BURST_POINTS}></polygon>
+						<circle cx="50" cy="50" r="12"></circle>
+					</svg>
+				</span>
+				<div class="hero__photo">
+					<span class="hero__tape hero__tape--left" aria-hidden="true"></span>
+					<span class="hero__tape hero__tape--right" aria-hidden="true"></span>
+					<img
+						src="/me.jpg"
+						alt="Deb"
+						width="600"
+						height="800"
+						decoding="async"
+						fetchpriority="high"
+					/>
+					<figcaption class="hero__caption">
+						<span>{SITE.name} · {SITE.handle}</span>
+						<span aria-hidden="true">fig. 01</span>
+					</figcaption>
+				</div>
+			</figure>
 
-			<div class="hero__actions animate-enter" style="--stagger: 4">
+			<p class="hero__body animate-enter" style="--stagger: 4">{SITE.intro}</p>
+
+			<div class="hero__actions animate-enter" style="--stagger: 5">
 				<a
 					class="btn btn--primary"
 					href={SITE.links.codebergUrl}
 					target="_blank"
-					rel="noopener noreferrer">Codeberg</a>
-				<a class="btn btn--ghost" href={`mailto:${SITE.links.email}`}>Email me</a>
+					rel="noopener noreferrer">
+					Codeberg <span class="btn__arrow" aria-hidden="true">↗</span>
+				</a>
+				<a class="btn btn--ghost" href={`mailto:${SITE.links.email}`}>
+					Email me <span class="btn__arrow" aria-hidden="true">→</span>
+				</a>
 				<a
-					class="btn btn--ghost"
+					class="hero__blog"
 					href={SITE.links.blog}
 					target="_blank"
-					rel="noopener noreferrer">Blog</a>
+					rel="noopener noreferrer">
+					Read the blog <span aria-hidden="true">↗</span>
+				</a>
 			</div>
 		</div>
-
-		<figure class="hero__figure animate-enter" style="--stagger: 2">
-			<div class="hero__photo">
-				<img
-					src="/me.jpg"
-					alt="Deb"
-					width="600"
-					height="800"
-					decoding="async"
-					fetchpriority="high"
-				/>
-			</div>
-		</figure>
 	</div>
+
+	<Ticker items={TICKER_ITEMS} tilt />
 </section>
 
 <style>
 	.hero {
-		padding-block: var(--spacing-page-start) 1rem;
+		position: relative;
+		isolation: isolate;
+		overflow: clip;
+		padding-block: 0 1.5rem;
 	}
 
+	/* ── Scene: sunset sky, striped sun, grid floor, palms ───────────── */
+	.hero__scene {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.hero__sky {
+		position: absolute;
+		inset: 0;
+		background:
+			radial-gradient(58% 66% at 78% 32%, var(--scene-glow-warm), transparent 70%),
+			radial-gradient(42% 52% at 4% 58%, var(--scene-glow-cool), transparent 72%),
+			linear-gradient(180deg, transparent 48%, var(--scene-glow-warm) 100%);
+		animation: hero-sky-breathe 10s ease-in-out infinite alternate;
+	}
+
+	.hero__stars {
+		position: absolute;
+		inset: 0 0 34% 0;
+		background-image:
+			radial-gradient(circle at 11% 18%, var(--scene-star) 0 1.5px, transparent 2.1px),
+			radial-gradient(circle at 23% 42%, var(--scene-star) 0 1.2px, transparent 1.8px),
+			radial-gradient(circle at 34% 12%, var(--scene-star) 0 1.5px, transparent 2.1px),
+			radial-gradient(circle at 49% 27%, var(--scene-star) 0 1.2px, transparent 1.8px),
+			radial-gradient(circle at 63% 9%, var(--scene-star) 0 1.5px, transparent 2.1px),
+			radial-gradient(circle at 78% 22%, var(--scene-star) 0 1.2px, transparent 1.8px),
+			radial-gradient(circle at 89% 12%, var(--scene-star) 0 1.5px, transparent 2.1px),
+			radial-gradient(circle at 94% 36%, var(--scene-star) 0 1.2px, transparent 1.8px);
+		background-repeat: no-repeat;
+		animation: hero-stars 6s ease-in-out infinite alternate;
+	}
+
+	.hero__sun {
+		position: absolute;
+		z-index: 1;
+		inset-block-start: clamp(7.5rem, 17vw, 11.5rem);
+		inset-inline-end: clamp(-3rem, 5vw, 7rem);
+		inline-size: clamp(12rem, 29vw, 24rem);
+		aspect-ratio: 1;
+	}
+
+	.hero__sun::before {
+		content: "";
+		position: absolute;
+		inset: -48%;
+		border-radius: 50%;
+		background: radial-gradient(circle, var(--scene-sun-glow) 0%, transparent 66%);
+		animation: hero-sun-breathe 7s ease-in-out infinite alternate;
+	}
+
+	.hero__sun::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: linear-gradient(
+			to bottom,
+			var(--scene-sun-top) 0%,
+			var(--scene-sun-mid) 50%,
+			var(--scene-sun-bottom) 100%
+		);
+		--sun-stripes: linear-gradient(
+			to bottom,
+			black 0 50%,
+			transparent 50% 53%,
+			black 53% 61%,
+			transparent 61% 64.5%,
+			black 64.5% 73%,
+			transparent 73% 77%,
+			black 77% 86%,
+			transparent 86% 90.5%,
+			black 90.5% 100%
+		);
+		-webkit-mask-image: var(--sun-stripes);
+		mask-image: var(--sun-stripes);
+		animation: hero-sun-float 9s ease-in-out infinite alternate;
+	}
+
+	.hero__grid {
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 0;
+		z-index: 2;
+		block-size: clamp(11rem, 34vw, 20rem);
+		overflow: hidden;
+		--grid-size: 3.5rem;
+		-webkit-mask-image: linear-gradient(
+			to bottom,
+			transparent 2%,
+			black 34%,
+			black 82%,
+			transparent 100%
+		);
+		mask-image: linear-gradient(
+			to bottom,
+			transparent 2%,
+			black 34%,
+			black 82%,
+			transparent 100%
+		);
+	}
+
+	.hero__grid-plane {
+		position: absolute;
+		inset: 0 -18% -10%;
+		transform-origin: 50% 100%;
+		transform: perspective(420px) rotateX(63deg);
+	}
+
+	.hero__grid-lines {
+		position: absolute;
+		inset: -140% 0 0;
+		background-image:
+			linear-gradient(to right, var(--scene-grid-cyan) 1.5px, transparent 1.5px),
+			linear-gradient(to bottom, var(--scene-grid-pink) 1.5px, transparent 1.5px);
+		background-size: var(--grid-size) var(--grid-size);
+		animation: hero-grid-crawl 3.6s linear infinite;
+	}
+
+	.hero__palm {
+		position: absolute;
+		z-index: 2;
+		inset-block-end: clamp(1.5rem, 3vw, 2.5rem);
+		block-size: clamp(8rem, 18vw, 15rem);
+		inline-size: auto;
+		color: var(--scene-palm);
+		fill: currentColor;
+		transform-origin: 55% 100%;
+		animation: hero-palm-sway 7s ease-in-out infinite alternate;
+	}
+
+	.hero__palm--left {
+		inset-inline-start: clamp(-2rem, -1vw, 0.5rem);
+	}
+
+	.hero__palm--right {
+		inset-inline-end: clamp(-2rem, -1vw, 0.25rem);
+		block-size: clamp(7rem, 15vw, 12.5rem);
+		scale: -1 1;
+		opacity: 0.82;
+	}
+
+	/* ── Content ─────────────────────────────────────────────────────── */
 	.hero__inner {
-		display: grid;
-		gap: 2rem;
+		position: relative;
+		z-index: 3;
+	}
+
+	.hero__meta {
+		display: flex;
 		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1rem;
+		flex-wrap: wrap;
+		padding-block: 1.4rem 2rem;
+	}
+
+	.hero__meta-note {
+		margin: 0;
+		color: var(--color-muted);
+		font-family: var(--font-display);
+		font-size: 0.9rem;
+		letter-spacing: 0.18em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.hero__composition {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			"hello"
+			"title"
+			"role"
+			"figure"
+			"body"
+			"actions";
+	}
+
+	.hero__hello {
+		grid-area: hello;
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		margin: 0 0 0.4rem;
+		color: var(--color-neon-cyan-ink);
+		font-family: var(--font-display);
+		font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+		letter-spacing: 0.26em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.hero__hello::before {
+		content: "";
+		inline-size: 1.8rem;
+		block-size: 2px;
+		background-color: currentColor;
 	}
 
 	.hero__title {
+		grid-area: title;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0.3rem 0.85rem;
+		margin: 0;
+		position: relative;
+		z-index: 2;
+	}
+
+	.hero__name {
+		display: inline-block;
+		color: var(--color-neon-pink-ink);
+		font-family: var(--font-hero);
+		font-size: clamp(5.4rem, 23vw, 16rem);
+		font-weight: 400;
+		line-height: 0.82;
+		letter-spacing: 0.005em;
+		text-transform: uppercase;
+		text-shadow:
+			0.03em 0.03em 0 var(--title-chroma-a),
+			-0.018em 0 0 var(--title-chroma-b),
+			0 0 0.32em var(--glow-pink),
+			0 0 0.8em var(--title-glow);
+	}
+
+	.hero__aka {
+		display: inline-block;
+		margin-block-end: clamp(0.55rem, 2vw, 1.5rem);
+		padding: 0.3em 0.62em 0.2em;
+		border: 2px solid var(--color-ink-dark);
+		background-color: var(--color-neon-cyan-ink);
+		color: var(--color-on-accent);
+		box-shadow: 0.18em 0.18em 0 var(--hard-shadow);
 		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: clamp(2.75rem, 8vw, 4.75rem);
+		font-size: clamp(1.05rem, 2.4vw, 1.85rem);
+		letter-spacing: 0.1em;
 		line-height: 1;
-		letter-spacing: -0.04em;
-		margin-block: 0.25rem 0.5rem;
+		text-transform: uppercase;
+		white-space: nowrap;
+		rotate: -5deg;
 	}
 
-	.hero__accent {
-		color: var(--color-love-ink);
-	}
-
-	.hero__lede {
-		font-size: clamp(1.125rem, 2.6vw, 1.4375rem);
-		font-weight: 500;
-		line-height: 1.3;
-		letter-spacing: -0.015em;
-		color: var(--color-subtle);
-		max-inline-size: 30ch;
-		margin-block: 0 1rem;
+	.hero__role {
+		grid-area: role;
+		margin: 0.85rem 0 0;
+		max-inline-size: 24ch;
+		color: var(--color-text);
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+		line-height: 1.04;
+		letter-spacing: 0.045em;
+		text-transform: uppercase;
 	}
 
 	.hero__body {
-		max-inline-size: 56ch;
+		grid-area: body;
+		margin: 1rem 0 0;
+		max-inline-size: 45ch;
 		color: var(--color-subtle);
-		font-size: 1.0625rem;
+		font-size: clamp(1.02rem, 1.25vw, 1.12rem);
+		line-height: 1.65;
 	}
 
 	.hero__actions {
+		grid-area: actions;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-block-start: 1.5rem;
+		align-items: center;
+		gap: 0.85rem 1rem;
+		margin-block-start: 1.7rem;
 	}
 
+	.hero__blog {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-block-size: 2.85rem;
+		padding-inline: 0.25rem;
+		border-block-end: 2px solid var(--color-neon-cyan-ink);
+		color: var(--color-text);
+		font-family: var(--font-display);
+		font-size: 1.15rem;
+		letter-spacing: 0.13em;
+		line-height: 1;
+		text-transform: uppercase;
+		text-decoration: none;
+		transition:
+			color 180ms ease,
+			translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.hero__blog:hover {
+		color: var(--color-neon-cyan-ink);
+		translate: 0 -2px;
+	}
+
+	/* ── Taped instant photo ─────────────────────────────────────────── */
 	.hero__figure {
-		margin: 0;
-		max-inline-size: 13rem;
-		justify-self: start;
+		grid-area: figure;
+		position: relative;
+		z-index: 3;
+		margin: clamp(1.5rem, 4vw, 2rem) 0 0.75rem;
+		inline-size: min(100%, 13.5rem);
+		justify-self: end;
 	}
 
 	.hero__photo {
-		border-radius: var(--radius-card);
-		overflow: clip;
-		border: 1px solid var(--color-highlight-med);
-		background-color: var(--color-overlay);
+		position: relative;
+		padding: 0.55rem 0.55rem 0.45rem;
+		border: 2px solid var(--color-highlight-high);
+		background-color: var(--color-surface);
+		box-shadow:
+			0.7rem 0.7rem 0 var(--hard-shadow),
+			0 0 2.8rem -0.75rem var(--glow-pink);
+		transform: rotate(2.6deg);
+		animation: hero-photo-bob 8s ease-in-out infinite alternate;
+		transition:
+			transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 420ms ease;
+	}
+
+	.hero__figure:hover .hero__photo {
+		transform: rotate(-1.2deg) scale(1.02);
+		animation-play-state: paused;
 	}
 
 	.hero__photo img {
@@ -117,17 +479,222 @@ import { SITE } from "../data/site";
 		block-size: auto;
 		aspect-ratio: 3 / 4;
 		object-fit: cover;
+		border: 1px solid var(--color-ink-dark);
+		background-color: var(--color-overlay);
 	}
 
-	@media (min-width: 64rem) {
-		.hero__inner {
-			grid-template-columns: 1fr auto;
-			gap: 4rem;
+	.hero__caption {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding-block-start: 0.55rem;
+		color: var(--color-muted);
+		font-family: var(--font-display);
+		font-size: 0.8rem;
+		letter-spacing: 0.16em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.hero__tape {
+		position: absolute;
+		z-index: 4;
+		inline-size: 4.8rem;
+		block-size: 1.4rem;
+		background-color: var(--tape);
+		opacity: 0.9;
+		border-inline: 1px dashed color-mix(in oklab, var(--color-ink-dark) 25%, transparent);
+		box-shadow: 0 0.12rem 0.25rem color-mix(in oklab, var(--color-ink-dark) 18%, transparent);
+	}
+
+	.hero__tape--left {
+		inset-block-start: -0.75rem;
+		inset-inline-start: -1.45rem;
+		rotate: -32deg;
+	}
+
+	.hero__tape--right {
+		inset-block-start: -0.65rem;
+		inset-inline-end: -1.3rem;
+		inline-size: 4rem;
+		rotate: 28deg;
+	}
+
+	.hero__burst {
+		position: absolute;
+		z-index: 5;
+		inset-block-start: -2.1rem;
+		inset-inline-start: -2.2rem;
+		inline-size: clamp(4.2rem, 9vw, 6rem);
+		aspect-ratio: 1;
+		pointer-events: none;
+		animation: hero-burst-spin 24s linear infinite;
+	}
+
+	.hero__burst svg {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		overflow: visible;
+	}
+
+	.hero__burst polygon {
+		fill: var(--color-neon-yellow);
+		stroke: var(--color-ink-dark);
+		stroke-width: 2.5;
+		stroke-linejoin: round;
+	}
+
+	.hero__burst circle {
+		fill: var(--color-neon-pink);
+		stroke: var(--color-ink-dark);
+		stroke-width: 2.5;
+	}
+
+	/* ── Keyframes ───────────────────────────────────────────────────── */
+	@keyframes hero-grid-crawl {
+		to {
+			transform: translateY(var(--grid-size));
+		}
+	}
+
+	@keyframes hero-sun-breathe {
+		from {
+			opacity: 0.72;
+			transform: scale(0.96);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1.04);
+		}
+	}
+
+	@keyframes hero-sun-float {
+		from {
+			translate: 0 0;
+		}
+		to {
+			translate: 0 -8px;
+		}
+	}
+
+	@keyframes hero-sky-breathe {
+		from {
+			opacity: 0.82;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes hero-stars {
+		from {
+			opacity: 0.45;
+		}
+		to {
+			opacity: 0.95;
+		}
+	}
+
+	@keyframes hero-palm-sway {
+		from {
+			rotate: -1.3deg;
+		}
+		to {
+			rotate: 1.8deg;
+		}
+	}
+
+	@keyframes hero-photo-bob {
+		from {
+			translate: 0 0;
+		}
+		to {
+			translate: 0 -8px;
+		}
+	}
+
+	@keyframes hero-burst-spin {
+		to {
+			rotate: 360deg;
+		}
+	}
+
+	/* ── Larger screens ──────────────────────────────────────────────── */
+	@media (min-width: 56rem) {
+		.hero__meta {
+			padding-block: 1.75rem 2.5rem;
+		}
+
+		.hero__composition {
+			grid-template-columns: minmax(0, 1fr) clamp(13rem, 21vw, 18rem);
+			grid-template-areas:
+				"hello figure"
+				"title figure"
+				"role figure"
+				"body figure"
+				"actions figure";
+			column-gap: clamp(2rem, 5vw, 4rem);
+			align-items: start;
 		}
 
 		.hero__figure {
-			max-inline-size: 15rem;
-			justify-self: end;
+			align-self: center;
+			justify-self: stretch;
+			inline-size: auto;
+			max-inline-size: 18rem;
+			margin: 1rem 0 0;
+		}
+	}
+
+	@media (max-width: 47.99rem) {
+		.hero__palm--right {
+			display: none;
+		}
+
+		.hero__palm--left {
+			inset-block-end: 1.25rem;
+			block-size: 7.5rem;
+			opacity: 0.82;
+		}
+
+		.hero__sun {
+			inset-block-start: 7.5rem;
+			inset-inline-end: -3.25rem;
+			inline-size: 13rem;
+		}
+
+		.hero__grid {
+			--grid-size: 2.75rem;
+			block-size: 11rem;
+		}
+
+		.hero__figure {
+			inline-size: min(100%, 12rem);
+			margin-block: 1.4rem 0.9rem;
+			margin-inline-end: 0.35rem;
+		}
+
+		.hero__meta {
+			padding-block: 1.2rem 1.75rem;
+		}
+
+		.hero__meta-note {
+			font-size: 0.78rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero__sky,
+		.hero__stars,
+		.hero__sun::before,
+		.hero__sun::after,
+		.hero__grid-lines,
+		.hero__palm,
+		.hero__photo,
+		.hero__burst {
+			animation: none !important;
 		}
 	}
 </style>

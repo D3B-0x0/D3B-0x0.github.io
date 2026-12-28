@@ -1,39 +1,261 @@
 ---
 import { INTERESTS } from "../data/site";
+
+// Hand-placed tilt / lift / outline pattern so the wall reads pasted, not gridded.
+const TILTS = [-5.5, 3.2, -2.4, 5.8, -3.8, 2.6, -6.2, 4.2];
+const LIFTS = ["0.1rem", "-0.2rem", "0.35rem", "-0.15rem", "0.4rem", "-0.35rem", "0.2rem", "-0.1rem"];
+const OUTLINED = new Set([1, 4, 7]);
 ---
 
-<section id="interests" class="section">
+<section id="interests" class="section interests">
 	<div class="shell">
-		<p class="eyebrow">Interests</p>
-		<h2 class="section__title">Stuff I'm into</h2>
-		<p class="section__lede">
-			Outside of coursework, I'm usually tinkering with my Linux setup, breaking a
-			container, or reading about how something works under the hood.
-		</p>
+		<header class="interests__head">
+			<div>
+				<p class="eyebrow">Interests</p>
+				<h2 class="section__title">Stuff I'm<br />into</h2>
+			</div>
+			<p class="section__lede interests__lede">
+				Outside of coursework, I'm usually tinkering with my Linux setup, breaking a
+				container, or reading about how something works under the hood.
+			</p>
+		</header>
 
-		<ul class="interests" role="list">
-			{
-				INTERESTS.map((interest, i) => (
-					<li class="animate-enter" style={`--stagger: ${i % 6}`}>
-						<span
-							class="chip"
-							style={`--chip-accent: var(--color-${interest.accent})`}
+		<div class="board-wrap">
+			<p class="board__note" aria-hidden="true">fig. 03 — no particular order</p>
+			<ul class="board" role="list">
+				{
+					INTERESTS.map((interest, i) => (
+						<li
+							class:list={[
+								"sticker",
+								{ "sticker--outline": OUTLINED.has(i) },
+							]}
+							style={`--accent: var(--color-${interest.accent}-ink); --tilt: ${TILTS[i % TILTS.length]}deg; --lift: ${LIFTS[i % LIFTS.length]};`}
 						>
-							{interest.label}
-						</span>
-					</li>
-				))
-			}
-		</ul>
+							<span class="sticker__star" aria-hidden="true">
+								✦
+							</span>
+							<span class="sticker__label">{interest.label}</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
 	</div>
 </section>
 
 <style>
 	.interests {
+		overflow: clip;
+	}
+
+	.interests__head {
+		display: grid;
+		gap: 1.25rem;
+		align-items: end;
+		margin-block-end: clamp(2.75rem, 6vw, 4.5rem);
+	}
+
+	.interests__head > div {
+		min-inline-size: 0;
+	}
+
+	.interests__head .section__title {
+		margin-block-start: 1rem;
+	}
+
+	.interests__lede {
+		margin: 0;
+	}
+
+	.board-wrap {
+		position: relative;
+		rotate: -0.85deg;
+		border: 2px solid var(--color-text);
+		background-color: var(--color-surface);
+		background-image: radial-gradient(var(--dots) 1px, transparent 1.3px);
+		background-size: 18px 18px;
+		box-shadow: 0.75rem 0.75rem 0 var(--hard-shadow);
+	}
+
+	.board-wrap::before {
+		content: "";
+		position: absolute;
+		inset: 0.65rem;
+		border: 1.5px dashed color-mix(in oklab, var(--color-text) 32%, transparent);
+		pointer-events: none;
+	}
+
+	.board__note {
+		position: absolute;
+		z-index: 3;
+		inset-block-start: -1.05rem;
+		inset-inline-end: clamp(1rem, 5vw, 3rem);
+		margin: 0;
+		padding: 0.42rem 0.8rem 0.32rem;
+		border: 2px solid var(--color-ink-dark);
+		background-color: var(--color-neon-yellow);
+		color: var(--color-ink-dark);
+		box-shadow: 0.22rem 0.22rem 0 var(--hard-shadow);
+		font-family: var(--font-display);
+		font-size: clamp(0.8rem, 2.2vw, 0.98rem);
+		letter-spacing: 0.15em;
+		line-height: 1;
+		text-transform: uppercase;
+		rotate: 2.5deg;
+	}
+
+	.board__note::before {
+		content: "";
+		position: absolute;
+		inset-block-start: -0.62rem;
+		inset-inline-start: 50%;
+		inline-size: 3.1rem;
+		block-size: 0.95rem;
+		translate: -50% 0;
+		rotate: -3deg;
+		background-color: var(--tape);
+		opacity: 0.92;
+		box-shadow: 0 0.1rem 0.2rem color-mix(in oklab, var(--color-ink-dark) 20%, transparent);
+	}
+
+	.board {
+		position: relative;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.625rem;
-		padding: 0;
-		margin-block-start: 2rem;
+		justify-content: center;
+		align-items: center;
+		gap: 1.4rem 1.15rem;
+		padding: clamp(2.25rem, 6vw, 3rem) clamp(1rem, 4vw, 2.25rem);
+		margin: 0;
+		list-style: none;
+	}
+
+	.sticker {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.42em;
+		padding: 0.48em 0.78em 0.4em;
+		border: 2px solid var(--color-ink-dark);
+		border-radius: 0;
+		background-color: var(--accent);
+		color: var(--color-on-accent);
+		box-shadow: 0.28rem 0.28rem 0 var(--hard-shadow);
+		font-family: var(--font-display);
+		font-size: clamp(1.1rem, 2.1vw, 1.5rem);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0.07em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		transform: rotate(var(--tilt));
+		transition:
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 220ms ease;
+	}
+
+	.sticker--outline {
+		border-color: var(--accent);
+		background-color: var(--color-base);
+		color: var(--accent);
+	}
+
+	.sticker:nth-child(3),
+	.sticker:nth-child(5) {
+		font-size: clamp(1.3rem, 2.7vw, 1.9rem);
+	}
+
+	.sticker:nth-child(2),
+	.sticker:nth-child(7) {
+		font-size: clamp(1rem, 1.8vw, 1.3rem);
+	}
+
+	.sticker__star {
+		font-family: var(--font-body);
+		font-size: 0.55em;
+		line-height: 1;
+		translate: 0 -0.04em;
+	}
+
+	.sticker:hover {
+		position: relative;
+		z-index: 2;
+		transform: translateY(-0.25rem) rotate(0deg) scale(1.05);
+		box-shadow: 0.5rem 0.5rem 0 var(--hard-shadow);
+	}
+
+	@media (min-width: 56rem) {
+		.interests__head {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+			column-gap: 3rem;
+		}
+
+		.interests__lede {
+			justify-self: end;
+			text-align: end;
+		}
+
+		.board {
+			display: grid;
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			align-items: center;
+			justify-items: center;
+			column-gap: 0;
+			row-gap: 1.15rem;
+			padding: clamp(2.75rem, 5vw, 3.9rem) clamp(1.25rem, 4vw, 3rem);
+		}
+
+		.sticker {
+			transform: translateY(var(--lift)) rotate(var(--tilt));
+		}
+
+		.sticker:nth-child(1) {
+			grid-column: 1 / span 4;
+			grid-row: 1;
+			justify-self: start;
+		}
+
+		.sticker:nth-child(2) {
+			grid-column: 5 / span 4;
+			grid-row: 1;
+			margin-block-start: 1.6rem;
+		}
+
+		.sticker:nth-child(3) {
+			grid-column: 9 / span 4;
+			grid-row: 1;
+			justify-self: end;
+		}
+
+		.sticker:nth-child(4) {
+			grid-column: 1 / span 4;
+			grid-row: 2;
+			justify-self: start;
+			margin-inline-start: 1.5rem;
+		}
+
+		.sticker:nth-child(5) {
+			grid-column: 5 / span 4;
+			grid-row: 2;
+			margin-block-start: 1.3rem;
+		}
+
+		.sticker:nth-child(6) {
+			grid-column: 9 / span 4;
+			grid-row: 2;
+			justify-self: end;
+		}
+
+		.sticker:nth-child(7) {
+			grid-column: 2 / span 5;
+			grid-row: 3;
+			justify-self: start;
+		}
+
+		.sticker:nth-child(8) {
+			grid-column: 7 / span 6;
+			grid-row: 3;
+			justify-self: end;
+		}
 	}
 </style>

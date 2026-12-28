@@ -6,7 +6,18 @@ import About from "../components/About.astro";
 import WhatIDo from "../components/WhatIDo.astro";
 import Interests from "../components/Interests.astro";
 import Contact from "../components/Contact.astro";
+import Ticker from "../components/Ticker.astro";
+import { SITE } from "../data/site";
 import "../styles/global.css";
+
+const FOOTER_ITEMS = [
+	"Deb / ghost",
+	"Durgapur, India",
+	`Say hi · ${SITE.links.email}`,
+	`Codeberg · ${SITE.links.codeberg}`,
+	`Blog · ${SITE.links.blog.replace(/^https?:\/\//, "")}`,
+	"Built with Astro",
+];
 ---
 
 <Base>
@@ -20,18 +31,72 @@ import "../styles/global.css";
 		<Contact />
 	</main>
 
-	<footer class="shell footer">
-		<p>© {new Date().getFullYear()} Deb (ghost) · built with Astro</p>
+	<footer class="footer">
+		<Ticker items={FOOTER_ITEMS} reverse />
+		<div class="shell footer__inner">
+			<p class="footer__brand">
+				<span aria-hidden="true">✦</span> Deb
+				<span class="footer__slash" aria-hidden="true">//</span> ghost
+			</p>
+			<p class="footer__meta">© {new Date().getFullYear()} Deb (ghost) · built with Astro</p>
+			<a class="btn btn--ghost footer__top" href="#top">
+				Back to top <span class="btn__arrow" aria-hidden="true">↑</span>
+			</a>
+		</div>
 	</footer>
 </Base>
 
 <style>
 	.footer {
-		padding-block: 2.5rem 3.5rem;
-		margin-block-start: 1rem;
-		border-block-start: 1px solid var(--color-highlight-low);
+		border-block-start: 2px solid var(--color-text);
+	}
+
+	.footer__inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem 2rem;
+		padding-block: 2.25rem 2.75rem;
+	}
+
+	.footer__brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		color: var(--color-text);
+		font-family: var(--font-display);
+		font-size: 1.45rem;
+		line-height: 1;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.footer__brand > span[aria-hidden] {
+		color: var(--color-neon-pink-ink);
+		font-family: var(--font-body);
+		font-size: 0.78em;
+		letter-spacing: 0;
+	}
+
+	.footer__slash {
+		color: var(--color-neon-cyan-ink);
+	}
+
+	.footer__meta {
+		margin: 0;
 		color: var(--color-muted);
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
+		font-family: var(--font-display);
+		font-size: 0.92rem;
+		line-height: 1.2;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.footer__top {
+		min-block-size: 2.7rem;
+		padding: 0.48rem 1rem 0.42rem;
+		font-size: 1.02rem;
 	}
 </style>
